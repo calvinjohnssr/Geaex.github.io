@@ -78,7 +78,7 @@
           <div class="product-card">
             <div class="product-name">VIP</div>
             <div class="price">$9.99</div>
-            <button class="btn btn-primary" type="button" data-add="VIP">
+            <button class="btn btn-primary" type="button" data-add="VIP" aria-label="Add VIP to cart">
               Add to cart
             </button>
           </div>
@@ -86,7 +86,7 @@
           <div class="product-card">
             <div class="product-name">MVP</div>
             <div class="price">$15.00</div>
-            <button class="btn btn-primary" type="button" data-add="MVP">
+            <button class="btn btn-primary" type="button" data-add="MVP" aria-label="Add MVP to cart">
               Add to cart
             </button>
           </div>
@@ -94,7 +94,7 @@
           <div class="product-card">
             <div class="product-name">Champion</div>
             <div class="price">$30.00</div>
-            <button class="btn btn-primary" type="button" data-add="Champion">
+            <button class="btn btn-primary" type="button" data-add="Champion" aria-label="Add Champion to cart">
               Add to cart
             </button>
           </div>
@@ -184,9 +184,9 @@
 
         <div class="section">
 
-          <div class="section-title">
+          <label class="section-title" for="minecraftName">
             Minecraft Username
-          </div>
+          </label>
 
           <input
             id="minecraftName"
@@ -205,9 +205,9 @@
 
         <div class="section">
 
-          <div class="section-title">
+          <label class="section-title" for="discordName">
             Discord Username (optional)
-          </div>
+          </label>
 
           <input
             id="discordName"
@@ -227,6 +227,7 @@
         <div
           class="error"
           id="errorMessage"
+          role="alert"
         ></div>
 
         <div class="flow-actions">
@@ -240,7 +241,7 @@
 
       <div class="flow-panel" id="reviewPanel" hidden>
 
-        <h3>Review your order</h3>
+        <h2 tabindex="-1">Review your order</h2>
 
         <p id="reviewSummary"></p>
 
@@ -298,7 +299,7 @@
 
       <div class="flow-panel" id="payPanel" hidden>
 
-        <h3>Next steps in Cash App</h3>
+        <h2 tabindex="-1">Next steps in Cash App</h2>
 
         <p>
           Cash App opened in a new tab. To complete your order:

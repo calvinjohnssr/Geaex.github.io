@@ -844,6 +844,14 @@ select:focus {
   margin-bottom: var(--space-3);
 }
 
+/* DEFECT-3 fix (FIX-PACK (e)): flow-panel headings are h2 now;
+   same styling as the h3 rule above. */
+.flow-panel h2 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+  margin-bottom: var(--space-3);
+}
+
 .flow-panel p {
   color: var(--color-text-soft);
   font-size: var(--text-sm);

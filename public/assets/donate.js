@@ -225,6 +225,7 @@
 
         payPanel.hidden = true;
         reviewPanel.hidden = false;
+        reviewPanel.querySelector("h2").focus({ preventScroll: false });
         reviewPanel.scrollIntoView({ block: "nearest" });
 
       }
@@ -272,6 +273,7 @@
           " — send this amount to $iiGeaex in Cash App, with the note above.";
 
         payPanel.hidden = false;
+        payPanel.querySelector("h2").focus({ preventScroll: false });
         payPanel.scrollIntoView({ block: "nearest" });
 
       }
