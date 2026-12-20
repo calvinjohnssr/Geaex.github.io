@@ -1,5 +1,41 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.4 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening).
+"""GEAEXSMP deterministic static validator — v4.5 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening).
+
+v4.5 answers ChatGPT's full-execution-attempt filing
+(MSG-2026-0008, finding CG-R43-02 HIGH), dispositioned in
+round4/CG-R43-DISPOSITIONS.md. ChatGPT extracted the exact v4.3
+_classify_destination helper (1,454 bytes, hash-verified before
+execution) and ran 7 destination expressions through it: 4
+matched, 3 were FALSE ACCEPTANCES — (i) a conditional expression
+('status.json' ? 'external' : 'status.json': the old code read
+the first literal and ignored the rest), (ii) a whitespace-
+prefixed protocol-relative destination (' //example.invalid/':
+the old code never normalized the value the way a browser does,
+and WHATWG URL parsing strips the leading space and resolves it
+off-origin), and (iii) a concatenated template literal
+(`status.json` + suffix: the template branch never examined
+trailing tokens). A demonstrated classifier deficiency, NOT a
+live incident: the deployed code's only network call remains
+the same-origin status.json read. Changes:
+  NET-01 destination grammar completed: the destination must be
+         EXACTLY ONE string-literal token — an escape-aware scan
+         takes the literal, and ANY trailing token (conditional,
+         concatenation, identifier, second literal) FAILS, in
+         both the quoted and template branches. The literal's
+         value is normalized with WHATWG URL semantics before
+         classification (ASCII tab/LF/CR removed; leading and
+         trailing C0 controls and spaces stripped), so a padded
+         external destination classifies as external and FAILS.
+  NET-01 allowlist (ChatGPT's suggestion, adopted): the only
+         permitted destination is the one reviewed network
+         request in the deployed code — the relative literal
+         "status.json". Any other literal, even a benign
+         same-origin relative reference or an absolute URL to
+         the site's own origin, FAILS and requires re-review.
+         The runtime leg's positive control IS that request, so
+         the harness is unaffected. Regression fixtures:
+         fixtures/run_fixtures_r45.py (CG-VT58..CG-VT68),
+         including ChatGPT's seven exact cases (CG-VT58..64).
 
 v4.4 answers ChatGPT's v4.3 archive verification filing
 (MSG-2026-0007, finding CG-R43-01 HIGH), dispositioned in
@@ -269,15 +305,23 @@ Checks:
          status.json; the link-through tree must contain its home
          route. Missing required routes FAIL
   NET-01 no unapproved network transmission (v4.1, CG-R4-02;
-         v4.3 call-site analysis, CG-R41-02): every fetch /
+         v4.3 call-site analysis, CG-R41-02; v4.5 complete
+         literal grammar + allowlist, CG-R43-02): every fetch /
          XMLHttpRequest.open / sendBeacon / WebSocket / EventSource
-         / dynamic-import call site in public/ must take a provably
-         same-origin string-literal destination; variable,
-         template-literal, concatenated or otherwise non-literal
-         destinations FAIL, as does any ws:// or wss:// literal.
-         Static call-site analysis only — see the header for the
-         detection-scope statement and the runtime interception
-         leg (smoke-network.js)
+         / dynamic-import call site in public/ must take EXACTLY
+         ONE string-literal destination token (any trailing
+         expression — conditional, concatenation, further tokens
+         — FAILS), the literal's value is normalized with WHATWG
+         URL semantics before classification (tab/LF/CR removed,
+         leading/trailing C0+space stripped, so a whitespace-
+         prefixed external destination classifies as external),
+         and the normalized destination must be the ONE reviewed
+         request this site is permitted: the relative literal
+         "status.json". Variable, interpolated-template or
+         otherwise non-literal destinations FAIL, as does any
+         ws:// or wss:// literal. Static call-site analysis
+         only — see the header for the detection-scope statement
+         and the runtime interception leg (smoke-network.js)
   CSP-01 Content Security Policy (v4.3, CG-R41-02; mechanism
          rewritten v4.4, CG-R43-01): every public/*.html page
          carries exactly ONE CSP <meta>, a direct child of <head>,
@@ -572,41 +616,76 @@ def _split_top_commas(args):
     parts.append(cur)
     return parts
 
+def _literal_token(e):
+    """Parse exactly one string/template literal at the start of
+    e (escape-aware). Returns (value, rest) or None when e does
+    not start with a well-formed literal."""
+    q = e[0]
+    if q not in "\"'`":
+        return None
+    i = 1
+    while i < len(e):
+        ch = e[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == q:
+            return e[1:i], e[i + 1:]
+        i += 1
+    return None
+
+def _url_normalize(value):
+    """WHATWG URL parser normalization, applied before
+    classification (CG-R43-02 case E): remove all ASCII tab /
+    LF / CR from the value, then strip leading and trailing C0
+    controls and spaces. A browser resolves ' //example.invalid/'
+    to the protocol-relative external URL; classifying the raw
+    value instead missed exactly that."""
+    v = value.replace("\t", "").replace("\n", "").replace("\r", "")
+    return v.strip("".join(chr(c) for c in range(0x21)))
+
+# v4.5 (CG-R43-02): the one reviewed network request this site is
+# permitted — the home page's same-origin status.json read. Any
+# other destination literal requires re-review and FAILs here.
+_NET_ALLOWED_DESTINATION = "status.json"
+
 def _classify_destination(expr):
-    """Classify a destination expression. Returns None when it is a
-    provably same-origin string literal, else a problem string.
-    A destination is provable only as a plain '...' or "..."
-    literal whose value carries no scheme and no leading // (a
-    relative reference, resolved against the page origin)."""
+    """Classify a destination expression. Returns None only when
+    the expression is EXACTLY ONE string literal whose WHATWG-
+    normalized value is the one permitted destination
+    (_NET_ALLOWED_DESTINATION); otherwise a problem string.
+    v4.5 (CG-R43-02) completes the literal grammar the v4.3
+    helper left open: any trailing token after the literal
+    (conditional, concatenation, identifier, second literal)
+    FAILS in both the quoted and template branches, and the
+    value is browser-normalized before classification."""
     e = expr.strip()
     if not e:
         return "empty destination expression"
-    if e[0] in "\"'":
-        q = e[0]
-        end = e.find(q, 1)
-        if end < 0:
+    tok = _literal_token(e)
+    if tok is None:
+        if e[0] in "\"'`":
             return "unterminated string destination"
-        value = e[1:end]
-        rest = e[end + 1:].strip()
-        if rest.startswith("+"):
-            return ("concatenated destination is not a provable "
-                    "same-origin literal")
-        if re.match(r"(?i)^[a-z][a-z0-9+.-]*:", value) or \
-           value.startswith("//"):
-            return f"absolute destination {value!r}"
-        return None
-    if e[0] == "`":
-        if "${" in e:
-            return ("template-literal destination with interpolation "
-                    "is not provably same-origin")
-        end = e.find("`", 1)
-        value = e[1:end] if end > 0 else ""
-        if re.match(r"(?i)^[a-z][a-z0-9+.-]*:", value) or \
-           value.startswith("//"):
-            return f"absolute destination {value!r}"
-        return None
-    return ("non-literal destination (variable or expression) is "
-            "not provably same-origin")
+        return ("non-literal destination (variable or expression) "
+                "is not provably same-origin")
+    value, rest = tok
+    if e[0] == "`" and "${" in value:
+        return ("template-literal destination with interpolation "
+                "is not provably same-origin")
+    if rest.strip():
+        return ("trailing expression after the destination "
+                "literal (conditional, concatenation or other "
+                "tokens): not a provable single literal")
+    normalized = _url_normalize(value)
+    if re.match(r"(?i)^[a-z][a-z0-9+.-]*:", normalized) or \
+       normalized.startswith("//"):
+        return f"absolute destination {value!r}"
+    if normalized != _NET_ALLOWED_DESTINATION:
+        return (f"destination {value!r} is not the one reviewed "
+                f"network request this site is permitted "
+                f"({_NET_ALLOWED_DESTINATION!r}); any other "
+                f"network call requires re-review")
+    return None
 
 def main(root):
     results = []
@@ -1028,7 +1107,7 @@ def main(root):
                 net_hits.append(f"{f}: {call.strip()} …: {problem}")
     add("PASS" if not net_hits else "FAIL", "NET-01",
         f"network transmission violations: {net_hits}" if net_hits else
-        "every network call site in public/ takes a provably same-origin literal destination (static call-site analysis; runtime leg: smoke-network.js)")
+        "every network call site in public/ takes exactly one literal destination token, WHATWG-normalized, and it is the one reviewed request (status.json) (static call-site analysis; runtime leg: smoke-network.js)")
 
     # ---------- CSP-01 (v4.3, CG-R41-02; rewritten v4.4, CG-R43-01) ----------
     # Every public HTML page must carry exactly ONE CSP meta, a
