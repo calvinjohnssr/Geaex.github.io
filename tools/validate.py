@@ -1,5 +1,31 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.5 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening).
+"""GEAEXSMP deterministic static validator — v4.6 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening + FIX-PACK deployment).
+
+v4.6 deploys Austin's approved D13 fix pack (FIX-PACK.md items
+(a)/(e)/(f)/(g)/(i); approval via Austin's Muse, Dec 20, 2026),
+recorded in round4/FIXPACK-DEPLOY-REPORT.md. Two checks are
+re-scoped, neither weakened beyond its recorded scope:
+  HUB-01 re-scoped for Calvin's scoped ports relaxation (Dec 20,
+         2026; FIX-PACK (f)): the DEFAULT Java/Bedrock ports may
+         appear ONLY inside the homepage join-steps section
+         (delimited by the JOIN-STEPS:BEGIN/END markers in
+         public/index.html) — the Java address form
+         play.geaexsmp.net:25566 and the Bedrock port number
+         25567. The Hub address and any raw IPv4:port remain
+         banned everywhere including that section; the server
+         address with ANY port outside the section (or with any
+         port other than 25566 inside it) FAILs; any other port
+         number inside the section FAILs.
+  EXT-01 scoped by link type for FIX-PACK (i): a
+         <link rel="canonical"> is metadata, not a loaded
+         resource, so EXT-01 (which governs loaded resources)
+         skips it; the canonical href remains an href attribute
+         and is governed by PAY-01's external-navigation
+         allowlist, which is where its destination is enforced.
+         Every other <link> keeps the exact v4.5 behaviour.
+Regression fixtures: fixtures/run_fixtures_fixpack.py
+(CG-VT69..CG-VT79). Sequencing: v4.5 (CG-R43-02) deployed first
+(Geaex 6e7bf606 / Shop b0e0c188); v4.6 builds directly on it.
 
 v4.5 answers ChatGPT's full-execution-attempt filing
 (MSG-2026-0008, finding CG-R43-02 HIGH), dispositioned in
@@ -237,7 +263,9 @@ Checks:
   EXT-01 external resource policy (CG-V02): remote <script src> always
          rejected; remote <link> rejected except the Google Fonts
          stylesheet hosts; local relative script/style references must
-         resolve to files inside the tree
+         resolve to files inside the tree (v4.6: <link rel="canonical">
+         is metadata, not a loaded resource, and is skipped here —
+         PAY-01's allowlist governs its href)
   SEC-01 no secret patterns (private keys, ghp_/github_pat_ tokens, AWS)
   PRD-01 catalogue denylist (CG-V01): unapproved product names anywhere
          in public/ — "Fly Perk", "Extra Homes", "Server Coins",
@@ -358,9 +386,13 @@ Checks:
          costs of running GEAEXSMP."
   YT-01  no YouTube (v4; decision 11): no "youtube" anywhere in
          public/ (case-insensitive)
-  HUB-01 no private server addressing (v4; decision 11): no
-         hub.geaexsmp.net, no play.geaexsmp.net with a port, and no
-         raw IPv4:port anywhere in public/
+  HUB-01 no private server addressing (v4; decision 11;
+         re-scoped v4.6 for FIX-PACK (f)): no hub.geaexsmp.net and
+         no raw IPv4:port anywhere in public/; play.geaexsmp.net
+         with a port, and any other port number, only as approved
+         inside the homepage join-steps section (Java
+         play.geaexsmp.net:25566, Bedrock port 25567 — Calvin's
+         scoped relaxation, Dec 20, 2026)
   LNK-01 LinkShare removed (v4; decision 5): the storage key
          "geaexsmp-linkshare" and the link-library code markers
          appear nowhere in public/, and "LinkShare" appears in no
@@ -834,8 +866,22 @@ def main(root):
                 ext_problems.append(f"{f}: remote script {src}")
             elif not resolves(base_dir, src):
                 ext_problems.append(f"{f}: local script does not resolve: {src}")
-        for m in re.finditer(r"<link[^>]+href\s*=\s*[\"']([^\"']+)[\"']", t, re.I):
-            href = m.group(1)
+        for m in re.finditer(r"<link\b[^>]*>", t, re.I):
+            tag = m.group(0)
+            hm = re.search(r"href\s*=\s*[\"']([^\"']+)[\"']", tag, re.I)
+            if not hm:
+                continue
+            href = hm.group(1)
+            rm = re.search(r"rel\s*=\s*[\"']([^\"']+)[\"']", tag, re.I)
+            rel = (rm.group(1) if rm else "").lower()
+            if "canonical" in rel.split():
+                # v4.6 (FIX-PACK (i)): a canonical link is
+                # metadata, not a loaded resource — EXT-01
+                # governs loaded resources only. The canonical
+                # href is still an href attribute, so PAY-01's
+                # external-navigation allowlist governs its
+                # destination (fixture CG-VT79).
+                continue
             if href.startswith(("http://", "https://", "//")):
                 host = re.sub(r"^(https:)?//", "", href).split("/")[0]
                 if host not in ALLOWED_REMOTE_STYLE_HOSTS:
@@ -1342,17 +1388,54 @@ def main(root):
     yt_hits = [f for f, t in pub_texts.items() if "youtube" in t.lower()]
     add("PASS" if not yt_hits else "FAIL", "YT-01",
         f"YouTube references in {yt_hits}" if yt_hits else "no YouTube in public/")
+    # v4.6 (FIX-PACK (f) deployment): the port scan is re-scoped
+    # for Calvin's scoped relaxation — the default Java/Bedrock
+    # ports are allowed ONLY inside the homepage join-steps
+    # section (JOIN-STEPS:BEGIN/END markers in public/index.html):
+    # the Java form play.geaexsmp.net:25566 and the Bedrock port
+    # number 25567. Everything else is unchanged in effect: the
+    # Hub address and raw IPv4:port are banned everywhere
+    # (including inside the section), the address with any port
+    # outside the section — or with any port but 25566 inside it —
+    # FAILs, and any other port number inside the section FAILs.
     hub_hits = []
+    home_key = os.path.join(pub, "index.html")
     for f, t in pub_texts.items():
         if "hub.geaexsmp.net" in t.lower():
             hub_hits.append(f"{f}: Hub address present")
-        if re.search(r"play\.geaexsmp\.net\s*:\s*\d", t, re.I):
-            hub_hits.append(f"{f}: server address with port")
         if re.search(r"\b\d{1,3}(\.\d{1,3}){3}\s*:\s*\d{2,5}\b", t):
             hub_hits.append(f"{f}: raw IPv4:port present")
+        sec_span = None
+        if f == home_key:
+            m_sec = re.search(r"<!--\s*JOIN-STEPS:BEGIN\s*-->(.*?)"
+                              r"<!--\s*JOIN-STEPS:END\s*-->", t, re.S)
+            if m_sec:
+                sec_span = m_sec.span(1)
+        for m in re.finditer(r"play\.geaexsmp\.net\s*:\s*(\d+)", t, re.I):
+            allowed = (sec_span is not None
+                       and sec_span[0] <= m.start()
+                       and m.end() <= sec_span[1]
+                       and m.group(1) == "25566")
+            if not allowed:
+                hub_hits.append(f"{f}: server address with port")
+        if sec_span is not None:
+            section = t[sec_span[0]:sec_span[1]]
+            for tok in re.findall(r"\b\d{5}\b", section):
+                if tok not in ("25566", "25567"):
+                    hub_hits.append(
+                        f"{f}: unapproved port number {tok} in "
+                        "homepage join steps")
+            for m in re.finditer(r"port\s*(?:to|:)?\s*(\d{2,5})",
+                                 section, re.I):
+                if m.group(1) not in ("25566", "25567"):
+                    hub_hits.append(
+                        f"{f}: unapproved port {m.group(1)} in "
+                        "homepage join steps")
     add("PASS" if not hub_hits else "FAIL", "HUB-01",
         f"private addressing violations: {hub_hits}" if hub_hits else
-        "no Hub address, no server port, no raw IP:port in public/")
+        "no Hub address or raw IP:port anywhere; server ports only "
+        "as approved in the homepage join steps (Java "
+        "play.geaexsmp.net:25566, Bedrock 25567)")
 
     # ---------- LNK-01 (v4, decision 5) ----------
     lnk1_hits = []
