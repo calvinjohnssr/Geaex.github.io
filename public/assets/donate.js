@@ -9,8 +9,15 @@
      * is manual and no timeframe is promised. No automated
      * payment verification exists or is represented.
      *
-     * The payment note uses the APPROVED format:
-     * GEAEXSMP | <exact in-game name> | Donation | <amount>
+     * The payment note uses the APPROVED format, as amended by
+     * D9 (Austin decisions batch 2, Dec 20, 2026;
+     * AUSTIN-DECISIONS-2.md; FIX-PACK (d) Variant A):
+     * GEAEXSMP | <exact in-game name> | Donation | <amount> |
+     * <order code GX-XXXXXX>
+     * The order code is generated when the note first becomes
+     * complete, frozen with the review, and regenerated whenever
+     * the name or amount changes (any edit already invalidates
+     * the review).
      *
      * The BNC question and its Discord field were removed by
      * owner decision 10; this page collects no Discord username.
@@ -34,8 +41,14 @@
     const reviewNote =
       document.getElementById("reviewNote");
 
+    const orderCodeValue =
+      document.getElementById("orderCodeValue");
+
     const payPanel =
       document.getElementById("payPanel");
+
+    const payOrderCodeValue =
+      document.getElementById("payOrderCodeValue");
 
     const paySummary =
       document.getElementById("paySummary");
@@ -49,6 +62,38 @@
     let selectedAmount = null;
 
 
+    // D9 order code (Austin decisions batch 2, FIX-PACK (d)
+    // Variant A): "GX-" + 6 characters from a 31-character
+    // unambiguous alphabet (no 0/O/1/I/L) — 3 characters from the
+    // current time in base-31 plus 3 from Math.random(). One
+    // code per donation: generated when the note first becomes
+    // complete, frozen with the review; any edit to the name or
+    // amount clears it, so the re-review carries a fresh code.
+    const ORDER_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    let orderCode = null;
+
+    function generateOrderCode() {
+      let code = "";
+      let t = Date.now();
+      for (let i = 0; i < 3; i++) {
+        code += ORDER_CODE_ALPHABET[t % 31];
+        t = Math.floor(t / 31);
+      }
+      for (let i = 0; i < 3; i++) {
+        code += ORDER_CODE_ALPHABET[
+          Math.floor(Math.random() * ORDER_CODE_ALPHABET.length)];
+      }
+      return "GX-" + code;
+    }
+
+    function ensureOrderCode() {
+      if (!orderCode) {
+        orderCode = generateOrderCode();
+      }
+      return orderCode;
+    }
+
+
     function getDonationNote() {
 
       const minecraft =
@@ -60,7 +105,7 @@
 
       return (
         "GEAEXSMP | " + minecraft + " | Donation | $" +
-        selectedAmount
+        selectedAmount + " | " + ensureOrderCode()
       );
     }
 
@@ -134,7 +179,9 @@
 
         // CG-R4-03: editing the name after a review invalidates
         // the review — the note that is paid from must be exactly
-        // the note that was reviewed.
+        // the note that was reviewed. D9: the edit also clears
+        // the frozen order code; the next note gets a fresh one.
+        orderCode = null;
         reviewPanel.hidden = true;
         payPanel.hidden = true;
 
@@ -151,6 +198,10 @@
         () => {
 
           hideError();
+
+          // D9: changing the amount clears the frozen order
+          // code along with the review (see the name handler).
+          orderCode = null;
 
           selectedAmount =
             button.getAttribute("data-amount");
@@ -223,6 +274,9 @@
 
         reviewNote.textContent = getDonationNote();
 
+        // D9: the frozen order code is shown with the review.
+        orderCodeValue.textContent = orderCode;
+
         payPanel.hidden = true;
         reviewPanel.hidden = false;
         reviewPanel.querySelector("h2").focus({ preventScroll: false });
@@ -272,6 +326,10 @@
           getDonationNote() +
           " — send this amount to $iiGeaex in Cash App, with the note above.";
 
+        // D9: the frozen order code is printed again in the pay
+        // panel (FIX-PACK (d)).
+        payOrderCodeValue.textContent = orderCode;
+
         payPanel.hidden = false;
         payPanel.querySelector("h2").focus({ preventScroll: false });
         payPanel.scrollIntoView({ block: "nearest" });
@@ -285,6 +343,7 @@
       () => {
 
         selectedAmount = null;
+        orderCode = null;
 
         amountButtons.forEach((other) => {
           other.classList.remove("selected");

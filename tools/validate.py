@@ -1,5 +1,54 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.6 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening + FIX-PACK deployment).
+"""GEAEXSMP deterministic static validator — v4.7 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening + FIX-PACK deployment + decisions batch 2).
+
+v4.7 deploys Austin's decisions batch 2 (Dec 20, 2026;
+AUSTIN-DECISIONS-2.md, relayed via Calvin): D9 order code
+APPROVED (FIX-PACK (d) Variant A — amends decision 7), D7
+ticket-based recognition APPROVED (FIX-PACK (c) Option 1), D14
+purchase-history approach A APPROVED (FIX-PACK (b)), D5
+reconciliation procedure APPROVED. Changes:
+  DSC-01 rewritten for D7 Option 1: the shop page must collect
+         NO Discord username — a discordName input FAILs, closing
+         the silent-collection route by removing the field — and
+         the ticket-recognition line ("Want a thank-you
+         shout-out?") must appear in the shop page's visible
+         text, because recognition now happens when the buyer
+         opens a Discord ticket after paying. The v4.2
+         recognition-label branch (field present + optional +
+         labelled) is RETIRED: the owner has since chosen
+         Option 1, under which the field itself is gone. The
+         superseded Round 4 purpose-text ban is retained
+         unchanged. Recorded honestly: DSC-01's expected end
+         state changed because the owner's decision changed,
+         not because the old check was wrong — under B2d the
+         labelled field was the owner's instruction; under
+         batch-2 Ask 3 the field's removal is.
+  ORD-01 (new): both flow pages must carry the order-reference
+         line ("Your order reference" / "quote it in any
+         support ticket") in VISIBLE text, so the buyer is told
+         at review (and again in the pay panel) to quote the
+         D9 code. The code's generation, freezing and presence
+         as the note's fifth segment are behaviour the static
+         validator cannot see; the jsdom smoke test asserts
+         them (the same static/behaviour split DSC-01 has
+         always used).
+  HIS-01 (new): both flow pages must carry the D14
+         purchase-history sentence ("Your purchase history is
+         kept in a private register" / "transaction ID or
+         order reference") in VISIBLE text — the buyer-facing
+         explanation of the approved private-register + ticket
+         history route.
+  ORD-01 and HIS-01 follow PAY-02's tree logic: on the
+  unified tree both flow pages are REQUIRED (absence FAILs);
+  on a non-unified tree the checks are NA, not PASS.
+Regression fixtures: fixtures/run_fixtures_r47.py
+(CG-VT80..CG-VT86). The five prior fixture runners' compliant
+baselines were modernized to carry the three new visible-text
+lines in their shared flow panel (the same recorded
+baseline-moves-with-policy treatment as the v4 banner wording
+and the v4.3 CSP meta); every prior mutation and expected
+outcome is unchanged. v4.7 builds directly on v4.6
+(Geaex 85c3bf0f / Shop 80b5b3d4).
 
 v4.6 deploys Austin's approved D13 fix pack (FIX-PACK.md items
 (a)/(e)/(f)/(g)/(i); approval via Austin's Muse, Dec 20, 2026),
@@ -317,17 +366,31 @@ Checks:
          / location.href or window/document.location assignment, and
          no window.open anywhere in public/ — navigation is only
          ever a user-activated link or button
-  DSC-01 Discord field purpose (v4.2, owner correction
-         AUSTIN-CLAUDE-GITHUB-ROUND.md B2d): the superseded Round 4
+  DSC-01 Discord recognition route (v4.2, owner correction
+         AUSTIN-CLAUDE-GITHUB-ROUND.md B2d; rewritten v4.7,
+         decisions batch 2 Ask 3 / D7): the superseded Round 4
          purpose text ("Collected for one purpose only" /
          "contact you about fulfilling your order") appears in no
-         public/ file; and where the shop page collects a Discord
-         username (a discordName input), the input is not marked
-         required and the recognition label "Discord username
-         (optional — so we can thank you)" appears in the shop
-         page's visible text. On a tree with no shop page the
-         check is NA, not PASS (the text ban still applies and is
-         reported through this check)
+         public/ file; and the shop page collects NO Discord
+         username — a discordName input FAILs (FIX-PACK (c)
+         Option 1: the field is removed, so nothing is silently
+         collected) — while the ticket-recognition line "Want a
+         thank-you shout-out?" appears in the shop page's visible
+         text. On a tree with no shop page the check is NA, not
+         PASS (the text ban still applies and is reported
+         through this check)
+  ORD-01 order reference line (v4.7, decisions batch 2 Ask 4 /
+         D9): on the unified tree, both flow pages carry "Your
+         order reference" and "quote it in any support ticket"
+         in VISIBLE text. On a non-unified tree the check is
+         NA, not PASS. (Code generation/freezing and the note's
+         fifth segment are smoke-asserted behaviour.)
+  HIS-01 purchase-history sentence (v4.7, decisions batch 2
+         Ask 5 / D14): on the unified tree, both flow pages
+         carry "Your purchase history is kept in a private
+         register" and "transaction ID or order reference" in
+         VISIBLE text (FIX-PACK (b) primary wording). On a
+         non-unified tree the check is NA, not PASS
   RTE-01 route inventory (v4.1, CG-R4-02): the unified tree must
          contain the home, donate, shop and app routes plus
          status.json; the link-through tree must contain its home
@@ -1268,16 +1331,20 @@ def main(root):
         f"CSP problems: {csp_problems}" if csp_problems else
         "every public page carries exactly one CSP meta, a direct child of <head> before any resource load, with the exact approved policy (v4.4: parser-located, duplicates and extra directives rejected)")
 
-    # ---------- DSC-01 (v4.2, owner correction B2d) ----------
-    # The Round 4 Discord purpose text was superseded by the owner
-    # (AUSTIN-CLAUDE-GITHUB-ROUND.md B2d): the field is for
-    # recognition (thanking the buyer), is optional, and is never a
-    # fulfillment-contact/support requirement. The old text is
-    # banned in every public file; where the shop page collects a
-    # Discord username, the field must be optional in markup and
-    # carry the recognition label in visible text. (Checkout
-    # completing with the field empty is behavioural — the smoke
-    # test asserts it.)
+    # ---------- DSC-01 (v4.2, owner correction B2d; ----------
+    # ---------- rewritten v4.7, decisions batch 2 / D7) ----------
+    # History: under B2d (v4.2) the Shop Discord field's purpose
+    # was RECOGNITION — optional, labelled "so we can thank you" —
+    # and this check enforced exactly that. In decisions batch 2
+    # (AUSTIN-DECISIONS-2.md, Ask 3 / D7) the owner chose FIX-PACK
+    # (c) Option 1: the field is REMOVED from the site, and
+    # recognition happens when the buyer opens a Discord ticket
+    # after paying and gives their username there. The v4.7 form
+    # of this check therefore FAILs a discordName input (the
+    # silent-collection route stays closed because nothing is
+    # collected), requires the ticket-recognition line in the
+    # shop page's visible text, and keeps the superseded Round 4
+    # purpose-text ban unchanged.
     SUPERSEDED_PURPOSE = ("Collected for one purpose only",
                           "contact you about fulfilling your order")
     dsc_text_hits = [f"{f}: superseded Discord purpose text "
@@ -1294,30 +1361,75 @@ def main(root):
             "superseded purpose text absent")
     else:
         shop_t = pub_texts[shop_rel_dsc]
-        input_m = re.search(
-            r"<input[^>]*\bid\s*=\s*[\"']discordName[\"'][^>]*>",
-            shop_t, re.I)
-        if input_m is None:
-            add("PASS", "DSC-01",
-                "superseded purpose text absent; shop page collects "
-                "no Discord username, so no field can be mislabelled")
-        else:
-            dsc_problems = []
-            if re.search(r"\brequired\b", input_m.group(0), re.I):
-                dsc_problems.append(
-                    "Discord input is marked required (owner: the "
-                    "field is optional)")
-            shop_vis = visible_text(shop_t)
-            if "Discord username (optional" not in shop_vis or \
-               "so we can thank you" not in shop_vis:
-                dsc_problems.append(
-                    "recognition label 'Discord username (optional "
-                    "— so we can thank you)' missing from visible "
-                    "shop text")
-            add("FAIL" if dsc_problems else "PASS", "DSC-01",
-                "; ".join(dsc_problems) if dsc_problems else
-                "Discord field optional and recognition-labelled; "
-                "superseded purpose text absent")
+        dsc_problems = []
+        if re.search(r"\bid\s*=\s*[\"']discordName[\"']", shop_t, re.I):
+            dsc_problems.append(
+                "shop page collects a Discord username (owner "
+                "decision D7, batch 2: the field is removed — "
+                "recognition happens in a Discord ticket, so the "
+                "site collects nothing)")
+        shop_vis = visible_text(shop_t)
+        if "Want a thank-you shout-out?" not in shop_vis:
+            dsc_problems.append(
+                "ticket-recognition line 'Want a thank-you "
+                "shout-out?' missing from visible shop text "
+                "(FIX-PACK (c) Option 1 copy)")
+        add("FAIL" if dsc_problems else "PASS", "DSC-01",
+            "; ".join(dsc_problems) if dsc_problems else
+            "shop collects no Discord username; ticket-recognition "
+            "line present; superseded purpose text absent")
+
+    # ---------- ORD-01 + HIS-01 (v4.7, decisions batch 2) ----------
+    # ORD-01 (D9): both flow pages tell the buyer their order
+    # reference and to quote it in any support ticket — the static
+    # leg. The code's generation at review, its freeze, and its
+    # presence as the note's fifth segment are behaviour, asserted
+    # by the jsdom smoke test (same split as DSC-01's history).
+    # HIS-01 (D14): both flow pages carry the approved
+    # purchase-history sentence (FIX-PACK (b) primary wording).
+    # Tree logic mirrors PAY-02: unified tree -> both flow pages
+    # REQUIRED; non-unified tree -> NA, not PASS.
+    ord_rel = (os.path.join(pub, "shop", "index.html"),
+               os.path.join(pub, "donate", "index.html"))
+    if os.path.join(pub, "shop", "index.html") not in pub_texts:
+        add("NA", "ORD-01",
+            "not the unified tree (link-through tree): no flow "
+            "pages, check not applicable")
+        add("NA", "HIS-01",
+            "not the unified tree (link-through tree): no flow "
+            "pages, check not applicable")
+    else:
+        ord_missing = []
+        his_missing = []
+        for rel in ord_rel:
+            if rel not in pub_texts:
+                ord_missing.append(
+                    f"{rel}: REQUIRED flow page missing on the "
+                    f"unified tree")
+                his_missing.append(
+                    f"{rel}: REQUIRED flow page missing on the "
+                    f"unified tree")
+                continue
+            vis = visible_text(pub_texts[rel])
+            if "Your order reference" not in vis or \
+               "quote it in any support ticket" not in vis:
+                ord_missing.append(
+                    f"{rel}: order-reference line missing from "
+                    f"VISIBLE text")
+            if "Your purchase history is kept in a private " \
+               "register" not in vis or \
+               "transaction ID or order reference" not in vis:
+                his_missing.append(
+                    f"{rel}: purchase-history sentence missing "
+                    f"from VISIBLE text")
+        add("PASS" if not ord_missing else "FAIL", "ORD-01",
+            f"order-reference problems: {ord_missing}" if ord_missing
+            else "both flow pages carry the order-reference line "
+                 "in visible text")
+        add("PASS" if not his_missing else "FAIL", "HIS-01",
+            f"purchase-history problems: {his_missing}" if his_missing
+            else "both flow pages carry the purchase-history "
+                 "sentence in visible text")
 
     # ---------- ART-01 (Artwork round, v3.1) ----------
     APPROVED_ARTWORK = {"assets/img/logo.jpg",

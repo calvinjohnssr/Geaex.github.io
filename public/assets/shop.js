@@ -11,13 +11,20 @@
      * exists.
      *
      * Owner corrections (Austin, Dec 20, 2026;
-     * AUSTIN-CLAUDE-GITHUB-ROUND.md B2a/B2b/B2d): the Discord
-     * field is optional and for recognition (thanking the buyer)
-     * only — never a fulfillment-contact or support requirement;
-     * each rank is capped at one per order because repeat
-     * self-purchases of an owned rank are blocked; and the whole
-     * order is one combined payment with one note, as the owner
-     * approved.
+     * AUSTIN-CLAUDE-GITHUB-ROUND.md B2a/B2b): each rank is capped
+     * at one per order because repeat self-purchases of an owned
+     * rank are blocked; and the whole order is one combined
+     * payment with one note, as the owner approved.
+     *
+     * Decisions batch 2 (Austin, Dec 20, 2026;
+     * AUSTIN-DECISIONS-2.md): D9 — every order carries a unique
+     * order code (GX-XXXXXX) as the fifth, trailing segment of the
+     * payment note; this AMENDS decision 7's format with the
+     * owner's approval (FIX-PACK (d) Variant A). The code is
+     * generated at review and frozen with it. D7 — the Discord
+     * field is REMOVED (FIX-PACK (c) Option 1): this page collects
+     * no Discord username; a buyer who wants a thank-you opens a
+     * Discord ticket after paying and gives their username there.
      */
 
     const CATALOGUE = {
@@ -33,14 +40,43 @@
     const cartTotalRow = document.getElementById("cartTotalRow");
     const cartTotal = document.getElementById("cartTotal");
     const nameInput = document.getElementById("minecraftName");
-    const discordInput = document.getElementById("discordName");
     const errorMessage = document.getElementById("errorMessage");
     const reviewPanel = document.getElementById("reviewPanel");
     const reviewSummary = document.getElementById("reviewSummary");
     const notePreview = document.getElementById("notePreview");
+    const orderCodeValue = document.getElementById("orderCodeValue");
     const payPanel = document.getElementById("payPanel");
     const paySummary = document.getElementById("paySummary");
+    const payOrderCodeValue =
+      document.getElementById("payOrderCodeValue");
     const copyResult = document.getElementById("copyResult");
+
+    // D9 order code (Austin decisions batch 2, FIX-PACK (d)
+    // Variant A): "GX-" + 6 characters from a 31-character
+    // unambiguous alphabet (no 0/O/1/I/L) — 3 characters from the
+    // current time in base-31 plus 3 from Math.random(). Display-
+    // grade uniqueness is enough at this order volume; the D5
+    // register's real duplicate control remains the Cash App
+    // transaction ID, not this code. One code per order: it is
+    // generated at review, frozen with the review, and any edit
+    // that invalidates the review clears it so a re-review
+    // generates a fresh one.
+    const ORDER_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    let orderCode = null;
+
+    function generateOrderCode() {
+      let code = "";
+      let t = Date.now();
+      for (let i = 0; i < 3; i++) {
+        code += ORDER_CODE_ALPHABET[t % 31];
+        t = Math.floor(t / 31);
+      }
+      for (let i = 0; i < 3; i++) {
+        code += ORDER_CODE_ALPHABET[
+          Math.floor(Math.random() * ORDER_CODE_ALPHABET.length)];
+      }
+      return "GX-" + code;
+    }
 
     function money(cents) {
       return "$" + (cents / 100).toFixed(2);
@@ -65,7 +101,7 @@
 
     // CG-R4-03 hardening (Dec 20, 2026): the payment note is a
     // delimiter-separated record ("GEAEXSMP | name | product |
-    // amount"), so a name or Discord handle containing the "|"
+    // amount | order code"), so an in-game name containing the "|"
     // delimiter or any control character would corrupt it. Such
     // input is rejected, never silently stripped — legitimate
     // Bedrock spaces are preserved exactly.
@@ -79,10 +115,15 @@
     }
 
     // CG-R4-03 hardening: a review is a freeze. Any edit to the
-    // cart, the in-game name or the Discord handle after review
-    // invalidates the review, so the note that is paid from is
-    // always exactly the note that was reviewed.
+    // cart or the in-game name after review invalidates the
+    // review, so the note that is paid from is always exactly the
+    // note that was reviewed. D9 (decisions batch 2): the order
+    // code is frozen with the review too — invalidating the
+    // review clears the code, and the re-review generates a
+    // fresh one (FIX-PACK (d): any edit regenerates review and
+    // code).
     function invalidateReview() {
+      orderCode = null;
       if (!reviewPanel.hidden || !payPanel.hidden) {
         reviewPanel.hidden = true;
         payPanel.hidden = true;
@@ -162,7 +203,6 @@
     }
 
     nameInput.addEventListener("input", invalidateReview);
-    discordInput.addEventListener("input", invalidateReview);
 
     // Owner decision (Austin, Dec 20, 2026; AUSTIN-CLAUDE-GITHUB-
     // ROUND.md B2a): buying the same rank twice for yourself is
@@ -201,13 +241,18 @@
       });
     });
 
+    // The amended canonical note format (decision 7 as amended
+    // by D9, decisions batch 2): every line of the order carries
+    // the SAME order code as its fifth, trailing segment, so a
+    // combined order stays one payment with one note whose every
+    // line quotes the order's code.
     function buildNotes(name) {
       const lines = [];
       for (const [product, qty] of cart) {
         const label = qty > 1 ? product + " x" + qty : product;
         lines.push(
           "GEAEXSMP | " + name + " | " + label + " | " +
-          money(CATALOGUE[product] * qty)
+          money(CATALOGUE[product] * qty) + " | " + orderCode
         );
       }
       return lines;
@@ -237,22 +282,15 @@
           return;
         }
 
-        // Owner correction (Austin, Dec 20, 2026; AUSTIN-CLAUDE-
-        // GITHUB-ROUND.md B2d): the Discord field is OPTIONAL and
-        // exists only so the team can thank the buyer — it is not
-        // a fulfillment-contact or support requirement, and
-        // checkout completes with the field empty. A value, when
-        // given, is still checked for note-corrupting characters.
-        const discord = discordInput.value.trim();
-        if (discord) {
-          const discordProblem = validateField(discord, "Your Discord username");
-          if (discordProblem) {
-            showError(discordProblem);
-            return;
-          }
-        }
+        // D9 (decisions batch 2): the order code is generated
+        // at review and frozen with it. It is generated BEFORE
+        // the note-length check so the check covers the full
+        // amended note, code included; if the check fails, the
+        // code is discarded with the failed review.
+        orderCode = generateOrderCode();
 
         if (buildNotes(name).some((line) => line.length > 200)) {
+          orderCode = null;
           showError(
             "That name is too long to fit the payment note — check the exact in-game name."
           );
@@ -265,11 +303,12 @@
         }
 
         reviewSummary.textContent =
-          "For " + name +
-          (discord ? " (Discord: " + discord + ")" : "") + ": " +
+          "For " + name + ": " +
           items.join(", ") + " — total " + money(cartTotalCents()) + ". " +
           "One payment, one note: send the total once, with the " +
           "note below.";
+
+        orderCodeValue.textContent = orderCode;
 
         notePreview.textContent = buildNotes(name).join("\n");
 
@@ -310,6 +349,10 @@
           buildNotes(name).join("\n") +
           "\nTotal to send: " + money(cartTotalCents()) +
           " — to $iiGeaex in Cash App, with the note above.";
+
+        // D9: the frozen order code is printed again in the pay
+        // panel (FIX-PACK (d)).
+        payOrderCodeValue.textContent = orderCode;
 
         payPanel.hidden = false;
         payPanel.querySelector("h2").focus({ preventScroll: false });
