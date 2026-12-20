@@ -416,6 +416,26 @@
     }
 
 
+    // CG-R4-03 hardening (Dec 20, 2026): the payment note is a
+    // delimiter-separated record, so an in-game name containing
+    // the "|" delimiter or any control character would corrupt
+    // it. Such input is rejected, never silently stripped —
+    // legitimate Bedrock spaces are preserved exactly.
+    function validateField(value, label) {
+
+      if (/[|\u0000-\u001F\u007F]/.test(value)) {
+
+        return label + " cannot contain the | character or control " +
+          "characters. Spaces are fine — enter it exactly as it " +
+          "appears in game.";
+
+      }
+
+      return null;
+
+    }
+
+
     function showError(message) {
 
       errorMessage.textContent = message;
@@ -437,6 +457,12 @@
       () => {
 
         hideError();
+
+        // CG-R4-03: editing the name after a review invalidates
+        // the review — the note that is paid from must be exactly
+        // the note that was reviewed.
+        reviewPanel.hidden = true;
+        payPanel.hidden = true;
 
         updateNote();
 
@@ -496,6 +522,24 @@
         if (!selectedAmount) {
 
           showError("Choose a donation amount.");
+
+          return;
+        }
+
+        const nameProblem = validateField(minecraft, "Your in-game name");
+
+        if (nameProblem) {
+
+          showError(nameProblem);
+
+          return;
+        }
+
+        if (getDonationNote().length > 200) {
+
+          showError(
+            "That name is too long to fit the payment note — check the exact in-game name."
+          );
 
           return;
         }

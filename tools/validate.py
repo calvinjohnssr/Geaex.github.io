@@ -1,5 +1,41 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4 (Round 4: owner decisions).
+"""GEAEXSMP deterministic static validator — v4.1 (Round 4 + CG-R4 hardening).
+
+v4.1 answers ChatGPT's Round 4 independent source review
+(MSG-2026-0004, findings CG-R4-01 / CG-R4-02), dispositioned in
+round4/CG-R4-DISPOSITIONS.md:
+  PAY-01 rewritten: payment destinations are PARSED URLs, not
+         substrings — scheme must be https, host exactly cash.app,
+         path exactly /$iiGeaex; lookalike hosts, non-HTTPS,
+         percent-encoded and substring-embedded destinations FAIL;
+         a <form> action may never point at the payment
+         destination; and every absolute external URL in an
+         href/src/action attribute must sit on the approved
+         external-navigation allowlist (replacing the v4 five-service
+         enumeration with a positive allowlist).
+  PAY-02 rewritten: disclosures are checked in VISIBLE text (HTML
+         comments and scripts stripped), the payment action must be
+         a real, enabled <a> anchor whose parsed href is the
+         approved destination, and the core disclosures must appear
+         in the visible text adjacent to that anchor; on the
+         unified tree both flow pages are REQUIRED (absence FAILs).
+  PV-03: the DEVELOPMENT PREVIEW marker must be in VISIBLE text,
+         not merely somewhere in raw source (e.g. a comment).
+  SIM-02 extended: location.assign, location.href/window.location/
+         document.location assignments and window.open join meta
+         refresh and location.replace as banned mechanisms.
+  RTE-01 (new): per-fork route inventory — the unified tree must
+         contain home, donate, shop, app and status.json routes;
+         the link-through (signpost) tree must contain its home
+         route. Scoped checks on absent routes now report NA
+         (not PASS), per CG-R4-02.
+  NET-01 (new): no unapproved network transmission — fetch /
+         XMLHttpRequest / sendBeacon / WebSocket calls in public/
+         may not target an absolute external URL at all (the only
+         network call in the tree is the same-origin status.json
+         read), so player identifiers cannot leave the page.
+
+v4 (Round 4: owner decisions).
 
 v4 applies Austin Johns' owner decisions of Dec 20, 2026
 (AUSTIN-DECISIONS.md). Changed checks, each with its reason:
@@ -28,7 +64,9 @@ No other check was removed or weakened; the full history is in
 round4/ROUND4-REPORT.md.
 
 Usage: python3 validate.py <repo-tree-dir>
-Prints one line per check: PASS|FAIL|WARN <check-id> <detail>.
+Prints one line per check: PASS|FAIL|WARN|NA <check-id> <detail>.
+NA means the check is not applicable to this tree (CG-R4-02); NA is
+never counted as a pass.
 Exit code 0 if no FAIL, 1 if any FAIL. All failures are controlled:
 missing, empty, unreadable or invalid files produce FAIL diagnostics
 with stable check IDs — never a traceback (CG-V03).
@@ -66,31 +104,44 @@ Checks:
          when they appear as whole-dollar amounts there; decimal
          prices outside a product binding and outside donate pages
          must belong to the approved price set
-  PAY-01 sole payment destination (v4, replaces PV-01; decision 1):
-         every cash.app reference in public/ must be the approved
-         destination https://cash.app/$iiGeaex (bare handle, optional
-         trailing slash); any other cash.app handle, and any other
-         payment service (PayPal, Venmo, Ko-fi, Patreon), FAILS
+  PAY-01 sole payment destination (v4, replaces PV-01; decision 1;
+         v4.1 parsed-URL form, CG-R4-01): every cash.app reference in
+         public/ must parse to exactly https://cash.app/$iiGeaex;
+         lookalike hosts, non-HTTPS, encoded or substring-embedded
+         destinations FAIL; <form> actions to a payment destination
+         FAIL; every absolute external href/src/action URL must be
+         on the approved external-navigation allowlist
   PV-02  no "lifesteal online" anywhere in public/ (case-insensitive,
          CG-V04)
-  PV-03  preview marker (CG-V04, semantics updated in v4): every
-         public/*.html page carries "DEVELOPMENT PREVIEW", and no
+  PV-03  preview marker (CG-V04, semantics updated in v4; v4.1
+         visible-text form, CG-R4-01): every public/*.html page
+         carries "DEVELOPMENT PREVIEW" in its VISIBLE text, and no
          public file claims "PAYMENTS DISABLED" (decisions 1 + 8)
   INV-01 publication inventory policy (CG-V05): public/ contains no
          archives (.zip/.tar/.gz/.tgz/.7z/.rar), no internal files
          (README*, LEDGER*, *.py, *.md), and no symlink escaping the
          tree
   PAY-02 manual-fulfillment disclosure (v4, replaces SIM-01;
-         decisions 1, 7, 8): the flow pages public/shop/index.html
-         and public/donate/index.html, when present, must each link
-         the approved Cash App destination and disclose, in the page
-         itself: "not a payment" (opening Cash App is not a
-         payment), "manual" fulfillment, "No timeframe is promised",
-         and Discord support
+         decisions 1, 7, 8; v4.1 DOM/visible form, CG-R4-01/02):
+         on the unified tree both flow pages are required; each must
+         carry a real enabled <a> anchor to the approved Cash App
+         destination and disclose in VISIBLE text, adjacent to that
+         anchor: "not a payment", "manual" fulfillment,
+         "No timeframe is promised", and Discord support. On a
+         non-unified tree the check is NA, not PASS
   SIM-02 no auto-redirect mechanisms (Round 3, Option C sharing
-         rule): no <meta http-equiv="refresh"> and no
-         location.replace( anywhere in public/ — navigation is only
+         rule; v4.1 extended, CG-R4-02): no <meta
+         http-equiv="refresh">, no location.replace / location.assign
+         / location.href or window/document.location assignment, and
+         no window.open anywhere in public/ — navigation is only
          ever a user-activated link or button
+  RTE-01 route inventory (v4.1, CG-R4-02): the unified tree must
+         contain the home, donate, shop and app routes plus
+         status.json; the link-through tree must contain its home
+         route. Missing required routes FAIL
+  NET-01 no unapproved network transmission (v4.1, CG-R4-02): no
+         fetch / XMLHttpRequest / sendBeacon / WebSocket call in
+         public/ may target an absolute external URL
   TAX-01 no tax line (v4; decision 8): no tax amount, tax percentage
          or tax line in any public page's totals or prices
   BNC-01 BNC removed (v4; decision 10): the visible content of
@@ -124,6 +175,7 @@ Checks:
          resolve to a file inside the tree
 """
 import os, re, sys
+from urllib.parse import urlparse, unquote
 
 UNAPPROVED_PRODUCTS = ["Fly Perk", "Extra Homes", "Server Coins",
                        "1 billion currency", "Donation of 15",
@@ -148,6 +200,43 @@ def read(path):
 
 def text_of(path):
     return read(path).decode("utf-8", "replace")
+
+APPROVED_CASH_HOST = "cash.app"
+APPROVED_CASH_PATH = "/$iiGeaex"
+APPROVED_EXTERNAL_HOSTS = {
+    "cash.app", "discord.gg", "facebook.com",
+    "fonts.googleapis.com", "fonts.gstatic.com",
+    "geaexsmp.net", "gnc.geaexsmp.net", "go.geaexsmp.net",
+    "map.geaexsmp.net", "rules.geaexsmp.net", "shop.geaexsmp.net",
+    "status.geaexsmp.net", "minecraft-server-list.com",
+    "minecraftservers.org", "www.minerank.com",
+    "calvinjohnssr.github.io",
+}
+
+def strip_comments(html_text):
+    return re.sub(r"<!--.*?-->", " ", html_text, flags=re.S)
+
+def visible_text(html_text):
+    return strip_tags(strip_comments(html_text))
+
+def parsed_url(raw):
+    u = raw.strip()
+    if u.startswith("//"):
+        u = "https:" + u
+    try:
+        return urlparse(u)
+    except ValueError:
+        return None
+
+def is_approved_cash_url(raw):
+    """Exact parsed destination: https scheme, host cash.app,
+    path /$iiGeaex with optional trailing slash. Nothing else."""
+    p = parsed_url(raw)
+    if p is None:
+        return False
+    return (p.scheme == "https" and (p.hostname or "") == APPROVED_CASH_HOST
+            and p.path in (APPROVED_CASH_PATH, APPROVED_CASH_PATH + "/")
+            and not p.query and not p.fragment)
 
 def strip_tags(html_text):
     t = re.sub(r"<script.*?</script>", " ", html_text, flags=re.S | re.I)
@@ -392,30 +481,59 @@ def main(root):
         "product prices bound to catalogue; donation denominations separate")
 
     # ---------- PAY-01 / PV-02 / PV-03 ----------
+    # PAY-01 v4.1 (CG-R4-01): parsed-URL exact destination +
+    # external-navigation allowlist. Three layers: (a) every
+    # href/src/action attribute URL is parsed — a payment-like URL
+    # must be exactly the approved destination, a <form> action may
+    # never be a payment destination, and any absolute external URL
+    # must sit on the allowlist; (b) percent-encoded payment URLs
+    # FAIL; (c) bare cash.app tokens anywhere in the file (text,
+    # comments, scripts) must be the approved handle.
     pay1_hits = []
+    attr_re = re.compile(
+        r"<(\w+)[^>]*?\b(href|src|action)\s*=\s*[\"']([^\"']+)[\"']", re.I)
     for f, t in pub_texts.items():
+        for tag, attr, raw_url in attr_re.findall(t):
+            u = raw_url.strip()
+            if not re.match(r"(?i)^(https?:)?//", u):
+                continue  # relative / fragment / data: not external
+            parsed = parsed_url(u)
+            host = (parsed.hostname or "").lower() if parsed else ""
+            decoded = unquote(u)
+            payment_like = ("cash" in host or "cashapp" in decoded.lower()
+                            or "cash.app" in decoded.lower())
+            if payment_like:
+                if tag.lower() == "form" or attr.lower() == "action":
+                    pay1_hits.append(
+                        f"{f}: form action points at a payment destination {u!r}")
+                elif not is_approved_cash_url(u):
+                    pay1_hits.append(
+                        f"{f}: payment URL is not the exact approved destination: {u!r}")
+            elif host not in APPROVED_EXTERNAL_HOSTS:
+                pay1_hits.append(
+                    f"{f}: external URL host not on the navigation allowlist: {host or u!r}")
+            if decoded != u and ("cash" in decoded.lower()
+                                 and not is_approved_cash_url(decoded)):
+                pay1_hits.append(f"{f}: percent-encoded payment URL {u!r}")
         for m in re.finditer(r"cash\.app[^\s\"'<>]*", t, re.I):
             token = m.group(0).rstrip(",.;:)")
             if not re.fullmatch(r"cash\.app/\$iiGeaex/?", token, re.I):
                 pay1_hits.append(f"{f}: unapproved cash.app reference {m.group(0)!r}")
-        for svc in ("paypal.com", "paypal.me", "venmo.com", "ko-fi.com",
-                    "patreon.com"):
-            if svc in t.lower():
-                pay1_hits.append(f"{f}: unapproved payment service {svc}")
     add("PASS" if not pay1_hits else "FAIL", "PAY-01",
         f"payment destination violations: {pay1_hits}" if pay1_hits else
-        "only payment destination in public/ is https://cash.app/$iiGeaex")
+        "every payment URL parses to exactly https://cash.app/$iiGeaex; all external URLs allowlisted")
     pv2 = [f for f, t in pub_texts.items() if "lifesteal online" in t.lower()]
     add("PASS" if not pv2 else "FAIL", "PV-02",
         f"'lifesteal online' (any case) present in {pv2}" if pv2 else "no 'lifesteal online' in public/")
     pv3_missing = [f for f, t in pub_texts.items()
-                   if f.endswith(".html") and "DEVELOPMENT PREVIEW" not in t]
+                   if f.endswith(".html")
+                   and "DEVELOPMENT PREVIEW" not in visible_text(t)]
     pv3_stale = [f for f, t in pub_texts.items() if "PAYMENTS DISABLED" in t]
     pv3_problems = ([f"{f}: DEVELOPMENT PREVIEW missing" for f in pv3_missing] +
                     [f"{f}: stale PAYMENTS DISABLED claim" for f in pv3_stale])
     add("PASS" if not pv3_problems else "FAIL", "PV-03",
         f"preview marker problems: {pv3_problems}" if pv3_problems else
-        "DEVELOPMENT PREVIEW on every public page; no PAYMENTS DISABLED claim")
+        "DEVELOPMENT PREVIEW in the visible text of every public page; no PAYMENTS DISABLED claim")
 
     # ---------- INV-01 (CG-V05 inventory) ----------
     inv_hits = []
@@ -437,34 +555,83 @@ def main(root):
         f"inventory violations: {inv_hits}" if inv_hits else
         "public/ holds only publication assets")
 
-    # ---------- PAY-02 (v4, replaces SIM-01) / SIM-02 ----------
-    pay2_missing = []
-    for rel in (os.path.join(pub, "shop", "index.html"),
-                os.path.join(pub, "donate", "index.html")):
-        if rel in pub_texts:
+    # ---------- PAY-02 (v4.1, DOM/visible form) / SIM-02 / NET-01 --
+    unified = os.path.join(pub, "shop", "index.html") in pub_texts
+    flow_rels = (os.path.join(pub, "shop", "index.html"),
+                 os.path.join(pub, "donate", "index.html"))
+    if not unified:
+        add("NA", "PAY-02",
+            "not the unified tree (link-through tree): no flow pages, check not applicable")
+    else:
+        pay2_missing = []
+        anchor_re = re.compile(r"<a\b[^>]*>", re.I)
+        href_re = re.compile(r"href\s*=\s*[\"']([^\"']+)[\"']", re.I)
+        for rel in flow_rels:
+            if rel not in pub_texts:
+                pay2_missing.append(f"{rel}: REQUIRED flow page missing on the unified tree")
+                continue
             t = pub_texts[rel]
-            low = t.lower()
-            if "https://cash.app/$iiGeaex" not in t:
-                pay2_missing.append(f"{rel}: approved Cash App link missing")
+            vis = visible_text(t).lower()
+            good_anchors = []
+            for am in anchor_re.finditer(t):
+                tag = am.group(0)
+                hm = href_re.search(tag)
+                if not hm or not is_approved_cash_url(hm.group(1)):
+                    continue
+                if re.search(r"\bdisabled\b", tag, re.I) or \
+                   re.search(r"aria-disabled\s*=\s*[\"']true[\"']", tag, re.I):
+                    pay2_missing.append(f"{rel}: payment anchor is disabled")
+                    continue
+                good_anchors.append(am)
+            if not good_anchors:
+                pay2_missing.append(f"{rel}: no enabled <a> anchor to the approved Cash App destination")
             for marker, label in (
                     ("not a payment", "'not a payment' disclosure"),
                     ("manual", "manual fulfillment disclosure"),
                     ("no timeframe is promised", "no-timeframe disclosure"),
                     ("discord", "Discord support reference")):
-                if marker not in low:
-                    pay2_missing.append(f"{rel}: {label} missing")
-    add("PASS" if not pay2_missing else "FAIL", "PAY-02",
-        f"manual-fulfillment disclosure problems: {pay2_missing}" if pay2_missing
-        else "flow pages link $iiGeaex and disclose manual fulfillment, no timeframe, Discord support")
+                if marker not in vis:
+                    pay2_missing.append(f"{rel}: {label} missing from VISIBLE text")
+            if good_anchors:
+                am = good_anchors[0]
+                window = t[max(0, am.start() - 4000):am.end() + 4000]
+                win_vis = visible_text(window).lower()
+                for marker in ("not a payment", "manual",
+                               "no timeframe is promised"):
+                    if marker not in win_vis:
+                        pay2_missing.append(
+                            f"{rel}: '{marker}' not adjacent to the payment anchor")
+        add("PASS" if not pay2_missing else "FAIL", "PAY-02",
+            f"manual-fulfillment disclosure problems: {pay2_missing}" if pay2_missing
+            else "flow pages carry an enabled payment anchor with visible adjacent manual-fulfillment disclosures")
     sim2_hits = []
     for f, t in pub_texts.items():
         if re.search(r"<meta[^>]+http-equiv\s*=\s*[\"']?refresh", t, re.I):
             sim2_hits.append(f"{f}: meta refresh")
-        if "location.replace(" in t:
-            sim2_hits.append(f"{f}: location.replace(")
+        for pat, label in (
+                ("location.replace(", "location.replace("),
+                ("location.assign(", "location.assign("),
+                ("window.open(", "window.open("),
+                ("window.location", "window.location"),
+                ("document.location", "document.location")):
+            if pat in t:
+                sim2_hits.append(f"{f}: {label}")
+        if re.search(r"location\.href\s*=", t):
+            sim2_hits.append(f"{f}: location.href assignment")
     add("PASS" if not sim2_hits else "FAIL", "SIM-02",
         f"auto-redirect mechanisms: {sim2_hits}" if sim2_hits else
-        "no meta refresh / location.replace in public/")
+        "no meta refresh / scripted location navigation / window.open in public/")
+    net_hits = []
+    for f, t in pub_texts.items():
+        for m in re.finditer(
+                r"(?:fetch\s*\(|\.open\s*\(\s*[\"'][A-Z]+[\"']\s*,|sendBeacon\s*\(|new\s+WebSocket\s*\()\s*[\"']([^\"']+)[\"']",
+                t):
+            dest = m.group(1)
+            if re.match(r"(?i)^(https?:)?//", dest):
+                net_hits.append(f"{f}: network call to absolute external URL {dest!r}")
+    add("PASS" if not net_hits else "FAIL", "NET-01",
+        f"network transmission violations: {net_hits}" if net_hits else
+        "no network call in public/ targets an external URL (same-origin reads only)")
 
     # ---------- ART-01 (Artwork round, v3.1) ----------
     APPROVED_ARTWORK = {"assets/img/logo.jpg",
@@ -528,8 +695,8 @@ def main(root):
             if purpose in donate_visible else
             "approved donations purpose sentence MISSING")
     else:
-        add("PASS", "BNC-01", "no donations page in this tree (check scoped to it)")
-        add("PASS", "DON-01", "no donations page in this tree (check scoped to it)")
+        add("NA", "BNC-01", "no donations page in this tree: check not applicable")
+        add("NA", "DON-01", "no donations page in this tree: check not applicable")
 
     # ---------- YT-01 / HUB-01 (v4, decision 11) ----------
     yt_hits = [f for f, t in pub_texts.items() if "youtube" in t.lower()]
@@ -586,14 +753,39 @@ def main(root):
             f"approved links missing from home page: {missing}" if missing else
             "home page carries all owner-approved community/official links")
     else:
-        add("PASS", "LNK-02", "not the unified site tree (check scoped to it)")
+        add("NA", "LNK-02", "not the unified site tree: check not applicable")
+
+    # ---------- RTE-01 (v4.1, CG-R4-02 route inventory) ----------
+    if unified:
+        required_routes = [
+            os.path.join(pub, "index.html"),
+            os.path.join(pub, "donate", "index.html"),
+            os.path.join(pub, "shop", "index.html"),
+            os.path.join(pub, "app", "index.html"),
+            os.path.join(pub, "status.json"),
+        ]
+        tree_kind = "unified"
+    else:
+        required_routes = [os.path.join(pub, "index.html")]
+        tree_kind = "link-through"
+    missing_routes = [r for r in required_routes
+                      if r not in files and r not in pub_texts]
+    present_routes = sorted(f for f in files if in_public(f))
+    add("PASS" if not missing_routes else "FAIL", "RTE-01",
+        (f"{tree_kind} tree route inventory missing: {missing_routes}"
+         if missing_routes else
+         f"{tree_kind} tree route inventory complete: {present_routes}"))
 
     failed = False
+    counts = {"PASS": 0, "FAIL": 0, "WARN": 0, "NA": 0}
     for status, cid, detail in results:
         print(f"{status} {cid} {detail}")
+        counts[status] = counts.get(status, 0) + 1
         if status == "FAIL":
             failed = True
-    print("RESULT:", "FAIL" if failed else "PASS")
+    print(f"RESULT: {'FAIL' if failed else 'PASS'} "
+          f"({counts['PASS']} PASS, {counts['FAIL']} FAIL, "
+          f"{counts['WARN']} WARN, {counts['NA']} NA — NA is not a pass)")
     return 1 if failed else 0
 
 if __name__ == "__main__":

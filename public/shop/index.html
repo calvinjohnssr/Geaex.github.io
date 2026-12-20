@@ -382,6 +382,36 @@
       errorMessage.style.display = "none";
     }
 
+    // CG-R4-03 hardening (Dec 20, 2026): the payment note is a
+    // delimiter-separated record ("GEAEXSMP | name | product |
+    // amount"), so a name or Discord handle containing the "|"
+    // delimiter or any control character would corrupt it. Such
+    // input is rejected, never silently stripped — legitimate
+    // Bedrock spaces are preserved exactly.
+    function validateField(value, label) {
+      if (/[|\u0000-\u001F\u007F]/.test(value)) {
+        return label + " cannot contain the | character or control " +
+          "characters. Spaces are fine — enter it exactly as it " +
+          "appears in game.";
+      }
+      return null;
+    }
+
+    // CG-R4-03 hardening: a review is a freeze. Any edit to the
+    // cart, the in-game name or the Discord handle after review
+    // invalidates the review, so the note that is paid from is
+    // always exactly the note that was reviewed.
+    function invalidateReview() {
+      if (!reviewPanel.hidden || !payPanel.hidden) {
+        reviewPanel.hidden = true;
+        payPanel.hidden = true;
+        showError(
+          "Your details changed — review your order again so the " +
+          "payment note matches exactly."
+        );
+      }
+    }
+
     function renderCart() {
       cartList.textContent = "";
 
@@ -439,7 +469,14 @@
       if (!empty) {
         cartTotal.textContent = money(cartTotalCents());
       }
+
+      // Any cart render after a review means the cart changed:
+      // the reviewed note is stale and the review is invalidated.
+      invalidateReview();
     }
+
+    nameInput.addEventListener("input", invalidateReview);
+    discordInput.addEventListener("input", invalidateReview);
 
     function changeQty(name, delta) {
       const qty = (cart.get(name) || 0) + delta;
@@ -488,9 +525,28 @@
           return;
         }
 
+        const nameProblem = validateField(name, "Your in-game name");
+        if (nameProblem) {
+          showError(nameProblem);
+          return;
+        }
+
         const discord = discordInput.value.trim();
         if (!discord) {
           showError("Enter your Discord username.");
+          return;
+        }
+
+        const discordProblem = validateField(discord, "Your Discord username");
+        if (discordProblem) {
+          showError(discordProblem);
+          return;
+        }
+
+        if (buildNotes(name).some((line) => line.length > 200)) {
+          showError(
+            "That name is too long to fit the payment note — check the exact in-game name."
+          );
           return;
         }
 
