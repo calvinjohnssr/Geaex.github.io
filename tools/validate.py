@@ -1,5 +1,53 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.2 (Round 4 + CG-R4 hardening + owner correction).
+"""GEAEXSMP deterministic static validator — v4.3 (Round 4 + CG-R4 + CG-R41 hardening).
+
+v4.3 answers ChatGPT's Round 4.1 independent evidence review
+(MSG-2026-0005, findings CG-R41-01..03), dispositioned in
+round4/CG-R41-DISPOSITIONS.md. ChatGPT's tests were isolated
+component tests: three demonstrated detection gaps in the v4.1
+mechanisms — component-level coverage limitations, NOT live
+security incidents (no networking, payment or diversion was
+demonstrated). Changes:
+  PAY-01 extraction replaced (CG-R41-03): attribute URLs are no
+         longer regex-extracted. A real HTML parser (stdlib
+         html.parser) collects every attribute of every element,
+         so quoted, unquoted, single-quoted and case-variant
+         attributes parse correctly and a data-* attribute can
+         never shadow the real href/src/action. PAY-02's payment
+         anchor detection uses the same parser. All destination
+         policy (exact parsed URL, allowlist, form-action ban,
+         bare-token scan) is unchanged.
+  NET-01 rewritten as call-site analysis (CG-R41-02): every
+         fetch / XMLHttpRequest.open / sendBeacon / WebSocket /
+         EventSource / dynamic-import call site in public/ has
+         its destination argument classified — it must be a
+         provably same-origin STRING LITERAL (relative reference
+         with no scheme and no leading //). Variable destinations,
+         template literals with interpolation, string
+         concatenation and any non-literal expression FAIL,
+         because a static check cannot prove where they point;
+         ws:// and wss:// literals anywhere FAIL. Detection
+         scope, stated honestly: this is static call-site
+         analysis of the served sources, not a proof about all
+         possible runtime behaviour; the executable leg is the
+         browser-level network-interception smoke run
+         (round4/smoke-network.js), which records every request
+         the real pages make while driving the full flows with
+         synthetic values and FAILs on any non-allowlisted
+         external request or any request carrying the synthetic
+         identifiers.
+  CSP-01 (new; CG-R41-02 safeguard): every public/*.html page
+         carries a Content-Security-Policy <meta> with the
+         required directives (see the check list below). GitHub
+         Pages cannot set response headers, so the meta form is
+         the available mechanism; directives that the meta form
+         ignores (frame-ancestors, report-uri, sandbox) are not
+         used or claimed. To make script-src 'self' real, the
+         three flow pages' inline scripts were extracted to
+         public/assets/{home,shop,donate}.js and the 404 pages'
+         inline styles moved into design.css (body.page-404).
+
+v4.2 (Round 4 + CG-R4 hardening + owner correction).
 
 v4.2 answers Austin's owner correction of Dec 20, 2026
 (AUSTIN-CLAUDE-GITHUB-ROUND.md B2d): the Shop Discord field's
@@ -135,12 +183,16 @@ Checks:
          prices outside a product binding and outside donate pages
          must belong to the approved price set
   PAY-01 sole payment destination (v4, replaces PV-01; decision 1;
-         v4.1 parsed-URL form, CG-R4-01): every cash.app reference in
+         v4.1 parsed-URL form, CG-R4-01; v4.3 parser-extracted
+         attributes, CG-R41-03): every cash.app reference in
          public/ must parse to exactly https://cash.app/$iiGeaex;
          lookalike hosts, non-HTTPS, encoded or substring-embedded
          destinations FAIL; <form> actions to a payment destination
          FAIL; every absolute external href/src/action URL must be
-         on the approved external-navigation allowlist
+         on the approved external-navigation allowlist. Attribute
+         values come from a real HTML parser, so unquoted,
+         single-quoted and case-variant attributes are seen and
+         data-* attributes never shadow the real attribute
   PV-02  no "lifesteal online" anywhere in public/ (case-insensitive,
          CG-V04)
   PV-03  preview marker (CG-V04, semantics updated in v4; v4.1
@@ -180,9 +232,36 @@ Checks:
          contain the home, donate, shop and app routes plus
          status.json; the link-through tree must contain its home
          route. Missing required routes FAIL
-  NET-01 no unapproved network transmission (v4.1, CG-R4-02): no
-         fetch / XMLHttpRequest / sendBeacon / WebSocket call in
-         public/ may target an absolute external URL
+  NET-01 no unapproved network transmission (v4.1, CG-R4-02;
+         v4.3 call-site analysis, CG-R41-02): every fetch /
+         XMLHttpRequest.open / sendBeacon / WebSocket / EventSource
+         / dynamic-import call site in public/ must take a provably
+         same-origin string-literal destination; variable,
+         template-literal, concatenated or otherwise non-literal
+         destinations FAIL, as does any ws:// or wss:// literal.
+         Static call-site analysis only — see the header for the
+         detection-scope statement and the runtime interception
+         leg (smoke-network.js)
+  CSP-01 Content Security Policy (v4.3, CG-R41-02): every
+         public/*.html page carries a CSP <meta> whose policy
+         includes default-src 'self', script-src 'self' (no
+         'unsafe-inline'), style-src 'self' + fonts.googleapis.com,
+         font-src fonts.gstatic.com, img-src 'self',
+         connect-src 'self', form-action 'self', base-uri 'self'
+         and object-src 'none'. Directive reasons: default-src is
+         the deny-by-default baseline; script-src 'self' is real
+         because the flow scripts are external files (extracted in
+         v4.3) and no inline script remains; style-src allows the
+         one approved remote stylesheet host (EXT-01) beside the
+         site's own design.css; font-src allows the font files
+         that stylesheet loads; img-src 'self' because brand
+         artwork is local (ART-01); connect-src 'self' because
+         the only fetch is the same-origin status.json read
+         (NET-01); form-action 'self' because no form may submit
+         to a payment destination (PAY-01) and the flows are
+         JS-handled; base-uri 'self' blocks <base> hijacking of
+         relative URLs; object-src 'none' because no plugin
+         content exists
   TAX-01 no tax line (v4; decision 8): no tax amount, tax percentage
          or tax line in any public page's totals or prices
   BNC-01 BNC removed (v4; decision 10): the visible content of
@@ -284,6 +363,145 @@ def strip_tags(html_text):
     t = re.sub(r"<style.*?</style>", " ", t, flags=re.S | re.I)
     t = re.sub(r"<[^>]+>", " ", t)
     return re.sub(r"\s+", " ", t)
+
+# ---------- v4.3 (CG-R41-03): real HTML parsing for attributes ----
+from html.parser import HTMLParser
+
+class _AttrCollector(HTMLParser):
+    """Collect every attribute of every element with a real HTML
+    parser: quoted, unquoted, single-quoted and case-variant
+    attributes all parse, entity references in values are decoded,
+    and data-* attributes stay distinct attributes — they can never
+    shadow the real href/src/action (ChatGPT's CG-R41-03 component
+    tests captured a data-href instead of the real href and missed
+    an unquoted href entirely under the old regex)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.attrs = []    # (tag, attr-name, value) in document order
+        self.anchors = []  # (attr dict, (line, col)) of every <a>
+        self.metas = []    # attr dict of every <meta>
+    def handle_starttag(self, tag, attrs):
+        d = {}
+        for name, value in attrs:
+            name = name.lower()
+            d.setdefault(name, value)
+            if value is not None:
+                self.attrs.append((tag.lower(), name, value))
+        if tag.lower() == "a":
+            self.anchors.append((d, self.getpos()))
+        if tag.lower() == "meta":
+            self.metas.append(d)
+    handle_startendtag = handle_starttag
+
+def _offset_of(text, line_col):
+    line, col = line_col
+    off = 0
+    for i, ln in enumerate(text.split("\n")):
+        if i == line - 1:
+            return off + col
+        off += len(ln) + 1
+    return max(0, len(text) - 1)
+
+def parsed_attrs(html_text):
+    c = _AttrCollector()
+    try:
+        c.feed(html_text)
+        c.close()
+    except Exception:
+        pass  # malformed HTML: partial collection stands; DOC-01 /
+        # structural checks report the breakage separately (CG-V03)
+    return c
+
+# ---------- v4.3 (CG-R41-02): NET-01 call-site analysis -----------
+_NET_CALL_RE = re.compile(
+    r"(?:\bfetch\s*\(|\bsendBeacon\s*\(|new\s+WebSocket\s*\(|"
+    r"new\s+EventSource\s*\(|\bimport\s*\(|\.open\s*\()")
+
+def _call_args(text, start):
+    """Return the argument string of the call whose '(' ends at
+    `start`, scanning to the matching close paren with string /
+    template awareness. Bounded; returns None if unbalanced."""
+    depth = 1
+    i = start
+    quote = None
+    while i < len(text) and depth > 0 and i - start < 4000:
+        ch = text[i]
+        if quote:
+            if ch == "\\":
+                i += 1
+            elif ch == quote:
+                quote = None
+        elif ch in "\"'`":
+            quote = ch
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+        i += 1
+    if depth != 0:
+        return None
+    return text[start:i - 1]
+
+def _split_top_commas(args):
+    parts, depth, quote, cur = [], 0, None, ""
+    for ch in args:
+        if quote:
+            cur += ch
+            if ch == quote:
+                quote = None
+            continue
+        if ch in "\"'`":
+            quote = ch
+            cur += ch
+        elif ch in "([{":
+            depth += 1
+            cur += ch
+        elif ch in ")]}":
+            depth -= 1
+            cur += ch
+        elif ch == "," and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    parts.append(cur)
+    return parts
+
+def _classify_destination(expr):
+    """Classify a destination expression. Returns None when it is a
+    provably same-origin string literal, else a problem string.
+    A destination is provable only as a plain '...' or "..."
+    literal whose value carries no scheme and no leading // (a
+    relative reference, resolved against the page origin)."""
+    e = expr.strip()
+    if not e:
+        return "empty destination expression"
+    if e[0] in "\"'":
+        q = e[0]
+        end = e.find(q, 1)
+        if end < 0:
+            return "unterminated string destination"
+        value = e[1:end]
+        rest = e[end + 1:].strip()
+        if rest.startswith("+"):
+            return ("concatenated destination is not a provable "
+                    "same-origin literal")
+        if re.match(r"(?i)^[a-z][a-z0-9+.-]*:", value) or \
+           value.startswith("//"):
+            return f"absolute destination {value!r}"
+        return None
+    if e[0] == "`":
+        if "${" in e:
+            return ("template-literal destination with interpolation "
+                    "is not provably same-origin")
+        end = e.find("`", 1)
+        value = e[1:end] if end > 0 else ""
+        if re.match(r"(?i)^[a-z][a-z0-9+.-]*:", value) or \
+           value.startswith("//"):
+            return f"absolute destination {value!r}"
+        return None
+    return ("non-literal destination (variable or expression) is "
+            "not provably same-origin")
 
 def main(root):
     results = []
@@ -531,10 +749,18 @@ def main(root):
     # FAIL; (c) bare cash.app tokens anywhere in the file (text,
     # comments, scripts) must be the approved handle.
     pay1_hits = []
-    attr_re = re.compile(
-        r"<(\w+)[^>]*?\b(href|src|action)\s*=\s*[\"']([^\"']+)[\"']", re.I)
+    # v4.3 (CG-R41-03): attributes come from a real HTML parser
+    # (parsed_attrs), not a regex — unquoted, single-quoted and
+    # case-variant attributes are seen, and data-* attributes never
+    # shadow the real href/src/action. Attribute extraction applies
+    # to HTML files; script files are governed by NET-01 and the
+    # bare-token scan below still covers every public file.
     for f, t in pub_texts.items():
-        for tag, attr, raw_url in attr_re.findall(t):
+        if not f.endswith(".html"):
+            continue
+        for tag, attr, raw_url in parsed_attrs(t).attrs:
+            if attr not in ("href", "src", "action"):
+                continue
             u = raw_url.strip()
             if not re.match(r"(?i)^(https?:)?//", u):
                 continue  # relative / fragment / data: not external
@@ -605,26 +831,26 @@ def main(root):
             "not the unified tree (link-through tree): no flow pages, check not applicable")
     else:
         pay2_missing = []
-        anchor_re = re.compile(r"<a\b[^>]*>", re.I)
-        href_re = re.compile(r"href\s*=\s*[\"']([^\"']+)[\"']", re.I)
         for rel in flow_rels:
             if rel not in pub_texts:
                 pay2_missing.append(f"{rel}: REQUIRED flow page missing on the unified tree")
                 continue
             t = pub_texts[rel]
             vis = visible_text(t).lower()
-            good_anchors = []
-            for am in anchor_re.finditer(t):
-                tag = am.group(0)
-                hm = href_re.search(tag)
-                if not hm or not is_approved_cash_url(hm.group(1)):
+            # v4.3 (CG-R41-03): anchors come from the HTML parser —
+            # the href is the element's real href attribute, never
+            # a data-* decoy, in any quoting/case form.
+            good_anchor_offsets = []
+            for adict, pos in parsed_attrs(t).anchors:
+                href = adict.get("href")
+                if not href or not is_approved_cash_url(href):
                     continue
-                if re.search(r"\bdisabled\b", tag, re.I) or \
-                   re.search(r"aria-disabled\s*=\s*[\"']true[\"']", tag, re.I):
+                if "disabled" in adict or \
+                   (adict.get("aria-disabled") or "").lower() == "true":
                     pay2_missing.append(f"{rel}: payment anchor is disabled")
                     continue
-                good_anchors.append(am)
-            if not good_anchors:
+                good_anchor_offsets.append(_offset_of(t, pos))
+            if not good_anchor_offsets:
                 pay2_missing.append(f"{rel}: no enabled <a> anchor to the approved Cash App destination")
             for marker, label in (
                     ("not a payment", "'not a payment' disclosure"),
@@ -633,9 +859,9 @@ def main(root):
                     ("discord", "Discord support reference")):
                 if marker not in vis:
                     pay2_missing.append(f"{rel}: {label} missing from VISIBLE text")
-            if good_anchors:
-                am = good_anchors[0]
-                window = t[max(0, am.start() - 4000):am.end() + 4000]
+            if good_anchor_offsets:
+                aoff = good_anchor_offsets[0]
+                window = t[max(0, aoff - 4000):aoff + 4000]
                 win_vis = visible_text(window).lower()
                 for marker in ("not a payment", "manual",
                                "no timeframe is promised"):
@@ -662,17 +888,98 @@ def main(root):
     add("PASS" if not sim2_hits else "FAIL", "SIM-02",
         f"auto-redirect mechanisms: {sim2_hits}" if sim2_hits else
         "no meta refresh / scripted location navigation / window.open in public/")
+    # NET-01 v4.3 (CG-R41-02): call-site analysis. Every network
+    # call site's destination argument must be a provably
+    # same-origin string literal; variable / template-literal /
+    # concatenated destinations FAIL because static analysis cannot
+    # prove where they point. ws:// and wss:// literals anywhere
+    # FAIL. Scope: static analysis of the served sources — the
+    # runtime leg is the network-interception smoke run.
     net_hits = []
     for f, t in pub_texts.items():
-        for m in re.finditer(
-                r"(?:fetch\s*\(|\.open\s*\(\s*[\"'][A-Z]+[\"']\s*,|sendBeacon\s*\(|new\s+WebSocket\s*\()\s*[\"']([^\"']+)[\"']",
-                t):
-            dest = m.group(1)
-            if re.match(r"(?i)^(https?:)?//", dest):
-                net_hits.append(f"{f}: network call to absolute external URL {dest!r}")
+        if not f.endswith((".html", ".js")):
+            continue
+        for m in re.finditer(r"wss?://", t, re.I):
+            net_hits.append(f"{f}: WebSocket scheme literal "
+                            f"{t[max(0, m.start()-20):m.start()+40]!r}")
+        for m in _NET_CALL_RE.finditer(t):
+            args = _call_args(t, m.end())
+            if args is None:
+                net_hits.append(f"{f}: unbalanced network call at "
+                                f"offset {m.start()}")
+                continue
+            parts = _split_top_commas(args)
+            call = m.group(0)
+            if call.startswith(".open"):
+                if len(parts) < 2:
+                    net_hits.append(f"{f}: XMLHttpRequest.open "
+                                    "without a destination argument")
+                    continue
+                dest_expr = parts[1]
+            else:
+                dest_expr = parts[0] if parts else ""
+            problem = _classify_destination(dest_expr)
+            if problem:
+                net_hits.append(f"{f}: {call.strip()} …: {problem}")
     add("PASS" if not net_hits else "FAIL", "NET-01",
         f"network transmission violations: {net_hits}" if net_hits else
-        "no network call in public/ targets an external URL (same-origin reads only)")
+        "every network call site in public/ takes a provably same-origin literal destination (static call-site analysis; runtime leg: smoke-network.js)")
+
+    # ---------- CSP-01 (v4.3, CG-R41-02) ----------
+    # Every public HTML page must carry the CSP meta with the
+    # required directives. Reasons per directive are in the header
+    # check list. The meta form is what GitHub Pages allows; no
+    # header-only directive is used or claimed.
+    CSP_REQUIRED = (
+        ("default-src", {"'self'"}),
+        ("script-src", {"'self'"}),
+        ("style-src", {"'self'", "https://fonts.googleapis.com"}),
+        ("font-src", {"'self'", "https://fonts.gstatic.com"}),
+        ("img-src", {"'self'"}),
+        ("connect-src", {"'self'"}),
+        ("form-action", {"'self'"}),
+        ("base-uri", {"'self'"}),
+        ("object-src", {"'none'"}),
+    )
+    csp_problems = []
+    for f, t in pub_texts.items():
+        if not f.endswith(".html"):
+            continue
+        csp_meta = None
+        for adict in parsed_attrs(t).metas:
+            if (adict.get("http-equiv") or "").lower() == \
+               "content-security-policy":
+                csp_meta = adict.get("content", "")
+        if csp_meta is None:
+            csp_problems.append(f"{f}: no Content-Security-Policy meta")
+            continue
+        directives = {}
+        for part in csp_meta.split(";"):
+            part = part.strip()
+            if not part:
+                continue
+            bits = part.split()
+            directives[bits[0].lower()] = set(bits[1:])
+        for name, required in CSP_REQUIRED:
+            got = directives.get(name)
+            if got is None:
+                csp_problems.append(f"{f}: CSP directive {name} missing")
+            elif got != required:
+                # Exact-set equality, not subset: the policy is
+                # generated identically on every page, so any
+                # added source (e.g. an extra connect-src host)
+                # is a policy change and must FAIL here rather
+                # than slip through a "contains" check.
+                csp_problems.append(
+                    f"{f}: CSP {name} is {sorted(got)}, requires "
+                    f"exactly {sorted(required)}")
+        if "'unsafe-inline'" in directives.get("script-src", set()) or \
+           "'unsafe-eval'" in directives.get("script-src", set()):
+            csp_problems.append(f"{f}: CSP script-src weakens itself "
+                                "('unsafe-inline'/'unsafe-eval')")
+    add("PASS" if not csp_problems else "FAIL", "CSP-01",
+        f"CSP problems: {csp_problems}" if csp_problems else
+        "every public page carries the required Content-Security-Policy meta directives")
 
     # ---------- DSC-01 (v4.2, owner correction B2d) ----------
     # The Round 4 Discord purpose text was superseded by the owner

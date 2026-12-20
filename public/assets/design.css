@@ -1076,3 +1076,12 @@ select:focus {
   border: 1px solid var(--color-brand);
   margin-bottom: var(--space-5);
 }
+
+/* 404 page (CSP migration, validator v4.3 / CG-R41-02): these rules
+   lived in an inline <style> block and one style attribute on the
+   404 pages; CSP style-src has no 'unsafe-inline', so they live
+   here under the page-404 body class instead. */
+body.page-404 { display: flex; align-items: center; justify-content: center; }
+body.page-404 main { margin: 0 auto; text-align: center; }
+body.page-404 h1 { font-size: 2.5rem; letter-spacing: 0; color: var(--color-accent); }
+body.page-404 .logo-img { display: block; margin: 0 auto 16px; width: 72px; height: 72px; }
