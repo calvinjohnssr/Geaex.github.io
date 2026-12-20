@@ -1,5 +1,47 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.7 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening + FIX-PACK deployment + decisions batch 2).
+"""GEAEXSMP deterministic static validator — v4.8 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening + FIX-PACK deployment + decisions batches 2-3).
+
+v4.8 deploys Austin's decisions batch 3 (Dec 20, 2026;
+AUSTIN-DECISIONS-3.md, relayed via Calvin — Austin confirmed
+all five picks):
+  JOIN-01 (new): Pick 3 — the friend-bot gamertags are
+         APPROVED FOR PUBLICATION (owner decision). On the
+         unified tree the homepage join-steps section (the
+         JOIN-STEPS:BEGIN/END span) must name all three bots —
+         GNCJoin, GNetworkConnect, JoinGSN — in VISIBLE text,
+         and the superseded generic line ("bot names are
+         pinned in") must be absent: the placeholder copy the
+         fix-pack round shipped while publication was
+         unconfirmed is now itself a failure. Non-unified
+         tree -> NA (PAY-02 tree logic).
+  CNT-01 (new): standing addition from the same relay —
+         support@geaexsmp.net is an official contact. On the
+         unified tree both flow pages must carry it in VISIBLE
+         text (the FIX-PACK (a) purchase-contact block and the
+         footer variant). A mailto: href is not an external
+         navigation destination under PAY-01 (only ^https?://
+         and protocol-relative URLs are governed), so the
+         block's mailto link needs no allowlist entry; the
+         address itself is what CNT-01 binds. Non-unified
+         tree -> NA.
+  HUB-01 amended (strengthening, not a re-scope): the port
+         scans now cover EVERY JOIN-STEPS span in the homepage
+         (previously only the first match). A second marked
+         section must not become a blind spot; the real page
+         has exactly one. This keeps the fixpack suite's
+         appended-section cases (CG-VT70..77) testing what
+         they tested before the fixture baselines gained the
+         section in this round's recorded modernization.
+Regression fixtures: fixtures/run_fixtures_r48.py
+(CG-VT87..CG-VT93). All six prior fixture runners' compliant
+baselines were modernized to carry the join-steps section
+(with the three gamertags) on the unified homepage and the
+support email in the shared flow panel (the same recorded
+baseline-moves-with-policy treatment as the v4 banner
+wording, the v4.3 CSP meta and the v4.7 visible-text lines);
+every prior mutation and expected outcome is unchanged.
+v4.8 builds directly on v4.7 (Geaex 4ac20e51 / Shop
+0114c213).
 
 v4.7 deploys Austin's decisions batch 2 (Dec 20, 2026;
 AUSTIN-DECISIONS-2.md, relayed via Calvin): D9 order code
@@ -1431,6 +1473,76 @@ def main(root):
             else "both flow pages carry the purchase-history "
                  "sentence in visible text")
 
+    # ---------- JOIN-01 + CNT-01 (v4.8, decisions batch 3) ----------
+    # JOIN-01 (Pick 3): the owner approved publishing the three
+    # friend-bot gamertags. On the unified tree the homepage
+    # JOIN-STEPS span must name GNCJoin, GNetworkConnect and
+    # JoinGSN in visible text, and the superseded generic line
+    # the fix-pack round shipped while publication was
+    # unconfirmed ("bot names are pinned in") must be absent.
+    # CNT-01 (standing addition, same relay): support@geaexsmp.net
+    # is an official contact; both flow pages must carry it in
+    # visible text (FIX-PACK (a) block + footer variant).
+    # Tree logic mirrors PAY-02/ORD-01: unified -> REQUIRED;
+    # non-unified -> NA, not PASS.
+    if os.path.join(pub, "shop", "index.html") not in pub_texts:
+        add("NA", "JOIN-01",
+            "not the unified tree (link-through tree): no "
+            "homepage join steps, check not applicable")
+        add("NA", "CNT-01",
+            "not the unified tree (link-through tree): no flow "
+            "pages, check not applicable")
+    else:
+        home_rel = os.path.join(pub, "index.html")
+        join_problems = []
+        if home_rel not in pub_texts:
+            join_problems.append(
+                f"{home_rel}: REQUIRED homepage missing on the "
+                f"unified tree")
+        else:
+            home_t = pub_texts[home_rel]
+            spans = [m.group(1) for m in re.finditer(
+                r"<!--\s*JOIN-STEPS:BEGIN\s*-->(.*?)"
+                r"<!--\s*JOIN-STEPS:END\s*-->", home_t, re.S)]
+            if not spans:
+                join_problems.append(
+                    f"{home_rel}: JOIN-STEPS section missing")
+            else:
+                span_vis = visible_text(" ".join(spans))
+                for tag in ("GNCJoin", "GNetworkConnect", "JoinGSN"):
+                    if tag not in span_vis:
+                        join_problems.append(
+                            f"{home_rel}: approved friend-bot "
+                            f"gamertag {tag} missing from the "
+                            f"join-steps section")
+            if "bot names are pinned in" in visible_text(home_t):
+                join_problems.append(
+                    f"{home_rel}: superseded generic gamertag "
+                    f"line ('bot names are pinned in') still "
+                    f"present after Pick 3 publication approval")
+        add("PASS" if not join_problems else "FAIL", "JOIN-01",
+            f"join-steps problems: {join_problems}" if join_problems
+            else "homepage join steps name all three approved "
+                 "friend-bot gamertags; superseded generic line "
+                 "absent")
+        cnt_missing = []
+        for rel in ord_rel:
+            if rel not in pub_texts:
+                cnt_missing.append(
+                    f"{rel}: REQUIRED flow page missing on the "
+                    f"unified tree")
+                continue
+            if "support@geaexsmp.net" not in visible_text(
+                    pub_texts[rel]):
+                cnt_missing.append(
+                    f"{rel}: official support email "
+                    f"support@geaexsmp.net missing from VISIBLE "
+                    f"text")
+        add("PASS" if not cnt_missing else "FAIL", "CNT-01",
+            f"support-contact problems: {cnt_missing}" if cnt_missing
+            else "both flow pages carry the official support "
+                 "email in visible text")
+
     # ---------- ART-01 (Artwork round, v3.1) ----------
     APPROVED_ARTWORK = {"assets/img/logo.jpg",
                         "assets/img/server-art.jpg", "assets/img/favicon.png"}
@@ -1517,21 +1629,22 @@ def main(root):
             hub_hits.append(f"{f}: Hub address present")
         if re.search(r"\b\d{1,3}(\.\d{1,3}){3}\s*:\s*\d{2,5}\b", t):
             hub_hits.append(f"{f}: raw IPv4:port present")
-        sec_span = None
+        # v4.8: EVERY JOIN-STEPS span is scanned, not just the
+        # first — a second marked section must not become a
+        # blind spot (the real homepage has exactly one).
+        sec_spans = []
         if f == home_key:
-            m_sec = re.search(r"<!--\s*JOIN-STEPS:BEGIN\s*-->(.*?)"
-                              r"<!--\s*JOIN-STEPS:END\s*-->", t, re.S)
-            if m_sec:
-                sec_span = m_sec.span(1)
+            sec_spans = [m.span(1) for m in re.finditer(
+                r"<!--\s*JOIN-STEPS:BEGIN\s*-->(.*?)"
+                r"<!--\s*JOIN-STEPS:END\s*-->", t, re.S)]
         for m in re.finditer(r"play\.geaexsmp\.net\s*:\s*(\d+)", t, re.I):
-            allowed = (sec_span is not None
-                       and sec_span[0] <= m.start()
-                       and m.end() <= sec_span[1]
+            allowed = (any(s0 <= m.start() and m.end() <= s1
+                           for s0, s1 in sec_spans)
                        and m.group(1) == "25566")
             if not allowed:
                 hub_hits.append(f"{f}: server address with port")
-        if sec_span is not None:
-            section = t[sec_span[0]:sec_span[1]]
+        for s0, s1 in sec_spans:
+            section = t[s0:s1]
             for tok in re.findall(r"\b\d{5}\b", section):
                 if tok not in ("25566", "25567"):
                     hub_hits.append(
