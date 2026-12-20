@@ -8,7 +8,7 @@
 
   <meta
     name="description"
-    content="Support GEAEXSMP Lifesteal SMP with a donation."
+    content="Support GEAEXSMP Lifesteal SMP with a donation. Interactive preview with a simulated donation flow; no real payment can be made."
   >
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -76,6 +76,11 @@
           autocomplete="off"
         >
 
+        <p class="small-print">
+          Bedrock players: enter your gamertag exactly as it appears
+          in game, spaces included.
+        </p>
+
       </div>
 
 
@@ -133,7 +138,7 @@
 
       <!-- Donation Amount -->
 
-      <div>
+      <div class="section">
 
         <div class="donation-title">
           Choose Donation Amount
@@ -142,70 +147,70 @@
         <div class="donation-grid">
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="5"
           >
             $5
           </button>
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="10"
           >
             $10
           </button>
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="15"
           >
             $15
           </button>
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="20"
           >
             $20
           </button>
 
           <button
-            class="donation-button featured" disabled
+            class="donation-button featured" type="button" aria-pressed="false"
             data-amount="25"
           >
             $25
           </button>
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="30"
           >
             $30
           </button>
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="40"
           >
             $40
           </button>
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="50"
           >
             $50
           </button>
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="75"
           >
             $75
           </button>
 
           <button
-            class="donation-button" disabled
+            class="donation-button" type="button" aria-pressed="false"
             data-amount="100"
           >
             $100
@@ -221,7 +226,7 @@
       <div class="note-box">
 
         <div class="note-label">
-          Donation Note
+          Donation Note (preview)
         </div>
 
         <div id="notePreview">
@@ -239,6 +244,75 @@
       ></div>
 
 
+      <div class="flow-actions">
+        <button class="btn btn-primary" type="button" id="reviewButton">
+          Review donation (preview)
+        </button>
+      </div>
+
+
+      <!-- Review step -->
+
+      <div class="flow-panel" id="reviewPanel" hidden>
+
+        <h3>Review your donation</h3>
+
+        <p id="reviewSummary"></p>
+
+        <div class="note-box">
+          <div class="note-label">
+            Payment note (preview)
+          </div>
+          <div class="sim-note" id="reviewNote"></div>
+        </div>
+
+        <p>
+          In the live flow, this note is how the server owner matches a
+          donation to your account. Here it is generated for preview
+          only.
+        </p>
+
+        <div class="flow-actions">
+          <button class="btn btn-primary" type="button" id="completeButton">
+            Complete simulated donation (preview)
+          </button>
+          <button class="btn btn-secondary" type="button" id="backButton">
+            Back
+          </button>
+        </div>
+
+      </div>
+
+
+      <!-- Simulated confirmation -->
+
+      <div class="flow-panel" id="confirmPanel" hidden>
+
+        <h3>SIMULATED DONATION &mdash; COMPLETE</h3>
+
+        <p>
+          This was a simulation. <strong>No payment was taken, nothing
+          is owed, and no donation has been made.</strong> When the
+          server owner approves payments, this same flow will hand off
+          to the real payment step instead of ending here.
+        </p>
+
+        <div class="note-box">
+          <div class="note-label">
+            What you previewed
+          </div>
+          <div class="sim-note" id="confirmSummary"></div>
+        </div>
+
+        <div class="flow-actions">
+          <button class="btn btn-secondary" type="button" id="resetButton">
+            Start over
+          </button>
+        </div>
+
+      </div>
+
+
       <!-- Instructions -->
 
       <div class="instructions">
@@ -246,10 +320,11 @@
         <strong>How it works:</strong>
 
         Enter your exact Minecraft username, select whether
-        you're from BNC, then choose your donation amount.
-
-        Payments are disabled in this development preview,
-        so no donation can be sent from this page yet.
+        you're from BNC, then choose your donation amount and
+        review the donation note. This is an interactive
+        development preview: the flow ends on a simulated
+        confirmation, so no donation can actually be sent
+        from this page yet.
 
       </div>
 
@@ -264,6 +339,18 @@
 
 
   <script>
+
+    /*
+     * GEAEXSMP donations preview — working flow, SIMULATED completion.
+     *
+     * The simulation boundary is absolute: this script never opens,
+     * links to, or hands off to any payment destination. The final
+     * action ends on the simulation confirmation panel. Real payment
+     * activation requires the server owner's documented approval.
+     *
+     * The payment note uses the PROPOSED format (owner decision
+     * pending): GEAEXSMP | <exact in-game name> | Donation | <amount>
+     */
 
     const minecraftInput =
       document.getElementById("minecraftName");
@@ -283,47 +370,47 @@
     const errorMessage =
       document.getElementById("errorMessage");
 
+    const reviewPanel =
+      document.getElementById("reviewPanel");
 
-    /*
-     * Create the exact donation note.
-     */
+    const reviewSummary =
+      document.getElementById("reviewSummary");
+
+    const reviewNote =
+      document.getElementById("reviewNote");
+
+    const confirmPanel =
+      document.getElementById("confirmPanel");
+
+    const confirmSummary =
+      document.getElementById("confirmSummary");
+
+    const amountButtons =
+      document.querySelectorAll(".donation-button");
+
+    let selectedAmount = null;
+
 
     function getDonationNote() {
 
       const minecraft =
         minecraftInput.value.trim();
 
-      const discord =
-        discordInput.value.trim();
-
-      let note =
-        "GEAEXSMP Donation | Minecraft: " +
-        minecraft;
-
-      if (bncToggle.checked) {
-
-        note +=
-          " | Discord: " +
-          discord;
-
+      if (!minecraft || !selectedAmount) {
+        return null;
       }
 
-      return note;
+      return (
+        "GEAEXSMP | " + minecraft + " | Donation | $" +
+        selectedAmount
+      );
     }
 
-
-    /*
-     * Update the note preview.
-     */
 
     function updateNote() {
 
       const minecraft =
         minecraftInput.value.trim();
-
-      const discord =
-        discordInput.value.trim();
-
 
       if (!minecraft) {
 
@@ -333,38 +420,17 @@
         return;
       }
 
-
-      if (bncToggle.checked) {
-
-        if (!discord) {
-
-          notePreview.textContent =
-            "GEAEXSMP Donation | Minecraft: " +
-            minecraft +
-            " | Discord: [enter Discord]";
-
-          return;
-        }
+      if (!selectedAmount) {
 
         notePreview.textContent =
-          "GEAEXSMP Donation | Minecraft: " +
-          minecraft +
-          " | Discord: " +
-          discord;
+          "Choose a donation amount to see your note.";
 
         return;
       }
 
-
-      notePreview.textContent =
-        "GEAEXSMP Donation | Minecraft: " +
-        minecraft;
+      notePreview.textContent = getDonationNote();
     }
 
-
-    /*
-     * Show an error.
-     */
 
     function showError(message) {
 
@@ -375,20 +441,12 @@
     }
 
 
-    /*
-     * Hide the error.
-     */
-
     function hideError() {
 
       errorMessage.style.display = "none";
 
     }
 
-
-    /*
-     * Minecraft username changes.
-     */
 
     minecraftInput.addEventListener(
       "input",
@@ -402,25 +460,15 @@
     );
 
 
-    /*
-     * Discord username changes.
-     */
-
     discordInput.addEventListener(
       "input",
       () => {
 
         hideError();
 
-        updateNote();
-
       }
     );
 
-
-    /*
-     * BNC switch.
-     */
 
     bncToggle.addEventListener(
       "change",
@@ -440,26 +488,143 @@
 
         }
 
-        updateNote();
+      }
+    );
+
+
+    amountButtons.forEach((button) => {
+
+      button.addEventListener(
+        "click",
+        () => {
+
+          hideError();
+
+          selectedAmount =
+            button.getAttribute("data-amount");
+
+          amountButtons.forEach((other) => {
+            const active = other === button;
+            other.classList.toggle("selected", active);
+            other.setAttribute(
+              "aria-pressed",
+              active ? "true" : "false"
+            );
+          });
+
+          reviewPanel.hidden = true;
+          confirmPanel.hidden = true;
+
+          updateNote();
+
+        }
+      );
+
+    });
+
+
+    document.getElementById("reviewButton").addEventListener(
+      "click",
+      () => {
+
+        hideError();
+
+        const minecraft =
+          minecraftInput.value.trim();
+
+        if (!minecraft) {
+
+          showError(
+            "Enter your exact Minecraft username (Bedrock gamertags may contain spaces)."
+          );
+
+          return;
+        }
+
+        if (!selectedAmount) {
+
+          showError("Choose a donation amount.");
+
+          return;
+        }
+
+        const discord =
+          discordInput.value.trim();
+
+        if (bncToggle.checked && !discord) {
+
+          showError(
+            "Enter your Discord username, or switch off the BNC option."
+          );
+
+          return;
+        }
+
+        let summary =
+          "Donation of $" + selectedAmount + " for " + minecraft + ".";
+
+        if (bncToggle.checked) {
+          summary += " BNC member (Discord: " + discord + ").";
+        }
+
+        reviewSummary.textContent = summary;
+
+        reviewNote.textContent = getDonationNote();
+
+        confirmPanel.hidden = true;
+        reviewPanel.hidden = false;
+        reviewPanel.scrollIntoView({ block: "nearest" });
 
       }
     );
 
 
-    /*
-     * Donation buttons — DEVELOPMENT PREVIEW.
-     *
-     * Payments are disabled in this preview (CG-R1-03): the buttons are
-     * disabled in the markup and no click handler is registered. The
-     * original Cash App navigation is removed; it remains preserved in
-     * Git history (pre-preview commits). Payment activation requires
-     * Austin's documented authorization.
-     */
+    document.getElementById("backButton").addEventListener(
+      "click",
+      () => {
+
+        reviewPanel.hidden = true;
+
+      }
+    );
 
 
-    /*
-     * Initial note.
-     */
+    document.getElementById("completeButton").addEventListener(
+      "click",
+      () => {
+
+        confirmSummary.textContent =
+          getDonationNote() +
+          " — simulated only, nothing charged.";
+
+        reviewPanel.hidden = true;
+        confirmPanel.hidden = false;
+        confirmPanel.scrollIntoView({ block: "nearest" });
+
+      }
+    );
+
+
+    document.getElementById("resetButton").addEventListener(
+      "click",
+      () => {
+
+        selectedAmount = null;
+
+        amountButtons.forEach((other) => {
+          other.classList.remove("selected");
+          other.setAttribute("aria-pressed", "false");
+        });
+
+        confirmPanel.hidden = true;
+
+        hideError();
+
+        updateNote();
+
+      }
+    );
+
 
     updateNote();
 

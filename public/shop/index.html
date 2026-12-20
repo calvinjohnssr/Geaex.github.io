@@ -8,7 +8,7 @@
 
   <meta
     name="description"
-    content="GEAEXSMP shop preview — ranks and crate keys. Payments are disabled in this development preview."
+    content="GEAEXSMP shop preview — ranks and crate keys. Interactive preview with a simulated checkout; no real payment can be made."
   >
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,8 +50,10 @@
       </h1>
 
       <p class="hero-description">
-        This is a development preview of the GEAEXSMP shop. Payments are
-        disabled and nothing can be purchased from this page.
+        This is an interactive development preview of the GEAEXSMP shop.
+        You can build a cart and walk through the full checkout &mdash;
+        the checkout is simulated, so no payment can be taken and
+        nothing can actually be purchased yet.
       </p>
 
     </section>
@@ -70,19 +72,25 @@
           <div class="product-card">
             <div class="product-name">VIP</div>
             <div class="price">$9.99</div>
-            <span class="tag tag-preview">Preview</span>
+            <button class="btn btn-primary" type="button" data-add="VIP">
+              Add to cart
+            </button>
           </div>
 
           <div class="product-card">
             <div class="product-name">MVP</div>
             <div class="price">$15.00</div>
-            <span class="tag tag-preview">Preview</span>
+            <button class="btn btn-primary" type="button" data-add="MVP">
+              Add to cart
+            </button>
           </div>
 
           <div class="product-card">
             <div class="product-name">Champion</div>
             <div class="price">$30.00</div>
-            <span class="tag tag-preview">Preview</span>
+            <button class="btn btn-primary" type="button" data-add="Champion">
+              Add to cart
+            </button>
           </div>
 
         </div>
@@ -96,7 +104,7 @@
       </div>
 
 
-      <div>
+      <div class="section">
 
         <div class="section-title">
           Crate Keys
@@ -119,9 +127,150 @@
         </div>
 
         <p class="small-print">
-          Crate keys are not available yet. When the crate system is
-          confirmed live by the server owner, this page will be updated.
+          Crate keys are not available yet and cannot be added to the
+          cart. When the crate system is confirmed live by the server
+          owner, this page will be updated.
         </p>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-title">
+          Your cart
+        </div>
+
+        <p class="cart-empty" id="cartEmpty">
+          Your cart is empty. Add a rank above to try the preview
+          checkout.
+        </p>
+
+        <ul class="cart-list" id="cartList"></ul>
+
+        <div class="cart-total-row" id="cartTotalRow" hidden>
+          <span>Total</span>
+          <span class="cart-total" id="cartTotal"></span>
+        </div>
+
+        <p class="small-print">
+          Totals are item prices only, shown for the preview.
+        </p>
+
+      </div>
+
+
+      <div>
+
+        <div class="section-title">
+          Checkout details
+        </div>
+
+        <div class="section">
+
+          <div class="section-title">
+            Minecraft Username
+          </div>
+
+          <input
+            id="minecraftName"
+            type="text"
+            maxlength="32"
+            placeholder="Enter your exact Minecraft username"
+            autocomplete="off"
+          >
+
+          <p class="small-print">
+            Bedrock players: enter your gamertag exactly as it appears
+            in game, spaces included.
+          </p>
+
+        </div>
+
+        <div class="section">
+
+          <div class="section-title">
+            Discord Username
+          </div>
+
+          <input
+            id="discordName"
+            type="text"
+            maxlength="50"
+            placeholder="Enter your Discord username"
+            autocomplete="off"
+          >
+
+        </div>
+
+        <div
+          class="error"
+          id="errorMessage"
+        ></div>
+
+        <div class="flow-actions">
+          <button class="btn btn-primary" type="button" id="reviewButton">
+            Review order (preview)
+          </button>
+        </div>
+
+      </div>
+
+
+      <div class="flow-panel" id="reviewPanel" hidden>
+
+        <h3>Review your order</h3>
+
+        <p id="reviewSummary"></p>
+
+        <div class="note-box">
+          <div class="note-label">
+            Payment note (preview)
+          </div>
+          <div class="sim-note" id="notePreview"></div>
+        </div>
+
+        <p>
+          In the live shop, this note is how the server owner matches a
+          payment to your account. Here it is generated for preview
+          only.
+        </p>
+
+        <div class="flow-actions">
+          <button class="btn btn-primary" type="button" id="completeButton">
+            Complete simulated purchase (preview)
+          </button>
+          <button class="btn btn-secondary" type="button" id="backButton">
+            Back to cart
+          </button>
+        </div>
+
+      </div>
+
+
+      <div class="flow-panel" id="confirmPanel" hidden>
+
+        <h3>SIMULATED CHECKOUT &mdash; COMPLETE</h3>
+
+        <p>
+          This was a simulation. <strong>No payment was taken, nothing
+          is owed, and no order has been placed.</strong> When the
+          server owner approves payments, this same flow will hand off
+          to the real payment step instead of ending here.
+        </p>
+
+        <div class="note-box">
+          <div class="note-label">
+            What you previewed
+          </div>
+          <div class="sim-note" id="confirmSummary"></div>
+        </div>
+
+        <div class="flow-actions">
+          <button class="btn btn-secondary" type="button" id="resetButton">
+            Start over
+          </button>
+        </div>
 
       </div>
 
@@ -133,6 +282,225 @@
   <footer>
     &copy; 2026 GEAEXSMP &bull; Not affiliated with Mojang or Microsoft.
   </footer>
+
+
+  <script>
+
+    /*
+     * GEAEXSMP shop preview — working cart, SIMULATED checkout.
+     *
+     * The simulation boundary is absolute: this script never opens,
+     * links to, or hands off to any payment destination. The final
+     * action ends on the simulation confirmation panel. Real payment
+     * activation requires the server owner's documented approval.
+     */
+
+    const CATALOGUE = {
+      "VIP": 999,
+      "MVP": 1500,
+      "Champion": 3000
+    };
+
+    const cart = new Map();
+
+    const cartList = document.getElementById("cartList");
+    const cartEmpty = document.getElementById("cartEmpty");
+    const cartTotalRow = document.getElementById("cartTotalRow");
+    const cartTotal = document.getElementById("cartTotal");
+    const nameInput = document.getElementById("minecraftName");
+    const discordInput = document.getElementById("discordName");
+    const errorMessage = document.getElementById("errorMessage");
+    const reviewPanel = document.getElementById("reviewPanel");
+    const reviewSummary = document.getElementById("reviewSummary");
+    const notePreview = document.getElementById("notePreview");
+    const confirmPanel = document.getElementById("confirmPanel");
+    const confirmSummary = document.getElementById("confirmSummary");
+
+    function money(cents) {
+      return "$" + (cents / 100).toFixed(2);
+    }
+
+    function cartTotalCents() {
+      let total = 0;
+      for (const [name, qty] of cart) {
+        total += CATALOGUE[name] * qty;
+      }
+      return total;
+    }
+
+    function showError(message) {
+      errorMessage.textContent = message;
+      errorMessage.style.display = "block";
+    }
+
+    function hideError() {
+      errorMessage.style.display = "none";
+    }
+
+    function renderCart() {
+      cartList.textContent = "";
+
+      for (const [name, qty] of cart) {
+        const row = document.createElement("li");
+        row.className = "cart-row";
+
+        const label = document.createElement("span");
+        label.className = "cart-name";
+        label.textContent = name + " — " + money(CATALOGUE[name]);
+
+        const controls = document.createElement("span");
+        controls.className = "qty-controls";
+
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.className = "qty-btn";
+        minus.textContent = "−";
+        minus.setAttribute("aria-label", "Remove one " + name);
+        minus.addEventListener("click", () => changeQty(name, -1));
+
+        const value = document.createElement("span");
+        value.className = "qty-value";
+        value.textContent = String(qty);
+
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.className = "qty-btn";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", "Add one " + name);
+        plus.addEventListener("click", () => changeQty(name, 1));
+
+        controls.append(minus, value, plus);
+
+        const line = document.createElement("span");
+        line.className = "cart-line-price";
+        line.textContent = money(CATALOGUE[name] * qty);
+
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "btn-remove";
+        remove.textContent = "Remove";
+        remove.addEventListener("click", () => {
+          cart.delete(name);
+          renderCart();
+        });
+
+        row.append(label, controls, line, remove);
+        cartList.appendChild(row);
+      }
+
+      const empty = cart.size === 0;
+      cartEmpty.hidden = !empty;
+      cartTotalRow.hidden = empty;
+      if (!empty) {
+        cartTotal.textContent = money(cartTotalCents());
+      }
+    }
+
+    function changeQty(name, delta) {
+      const qty = (cart.get(name) || 0) + delta;
+      if (qty <= 0) {
+        cart.delete(name);
+      } else {
+        cart.set(name, qty);
+      }
+      renderCart();
+    }
+
+    document.querySelectorAll("[data-add]").forEach((button) => {
+      button.addEventListener("click", () => {
+        hideError();
+        changeQty(button.getAttribute("data-add"), 1);
+      });
+    });
+
+    function buildNotes(name) {
+      const lines = [];
+      for (const [product, qty] of cart) {
+        const label = qty > 1 ? product + " x" + qty : product;
+        lines.push(
+          "GEAEXSMP | " + name + " | " + label + " | " +
+          money(CATALOGUE[product] * qty)
+        );
+      }
+      return lines;
+    }
+
+    document.getElementById("reviewButton").addEventListener(
+      "click",
+      () => {
+        hideError();
+
+        if (cart.size === 0) {
+          showError("Your cart is empty — add a rank first.");
+          return;
+        }
+
+        const name = nameInput.value.trim();
+        if (!name) {
+          showError(
+            "Enter your exact Minecraft username (Bedrock gamertags may contain spaces)."
+          );
+          return;
+        }
+
+        const discord = discordInput.value.trim();
+        if (!discord) {
+          showError("Enter your Discord username.");
+          return;
+        }
+
+        const items = [];
+        for (const [product, qty] of cart) {
+          items.push(qty > 1 ? product + " x" + qty : product);
+        }
+
+        reviewSummary.textContent =
+          "For " + name + " (Discord: " + discord + "): " +
+          items.join(", ") + " — total " + money(cartTotalCents()) + ".";
+
+        notePreview.textContent = buildNotes(name).join("\n");
+
+        confirmPanel.hidden = true;
+        reviewPanel.hidden = false;
+        reviewPanel.scrollIntoView({ block: "nearest" });
+      }
+    );
+
+    document.getElementById("backButton").addEventListener(
+      "click",
+      () => {
+        reviewPanel.hidden = true;
+      }
+    );
+
+    document.getElementById("completeButton").addEventListener(
+      "click",
+      () => {
+        const name = nameInput.value.trim();
+        confirmSummary.textContent =
+          buildNotes(name).join("\n") +
+          "\nTotal previewed: " + money(cartTotalCents()) +
+          " — simulated only, nothing charged.";
+
+        reviewPanel.hidden = true;
+        confirmPanel.hidden = false;
+        confirmPanel.scrollIntoView({ block: "nearest" });
+      }
+    );
+
+    document.getElementById("resetButton").addEventListener(
+      "click",
+      () => {
+        cart.clear();
+        renderCart();
+        confirmPanel.hidden = true;
+        hideError();
+      }
+    );
+
+    renderCart();
+
+  </script>
 
 </body>
 </html>

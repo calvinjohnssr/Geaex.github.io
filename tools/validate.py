@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v2 (Round 2 hardening).
+"""GEAEXSMP deterministic static validator — v3 (Round 3 extension).
+
+v3 adds SIM-01 / SIM-02 for the working preview flows. No v2 check
+was removed or weakened; the additions are recorded in
+round3/ROUND3-REPORT.md.
 
 Usage: python3 validate.py <repo-tree-dir>
 Prints one line per check: PASS|FAIL|WARN <check-id> <detail>.
@@ -50,6 +54,15 @@ Checks:
          archives (.zip/.tar/.gz/.tgz/.7z/.rar), no internal files
          (README*, LEDGER*, *.py, *.md), and no symlink escaping the
          tree
+  SIM-01 simulation disclosure (Round 3): the interactive flow pages
+         public/shop/index.html and public/donate/index.html, when
+         present, must carry the explicit simulation marker
+         "SIMULATED" (their checkout/donation flows must disclose,
+         in the page itself, that completion is simulated)
+  SIM-02 no auto-redirect mechanisms (Round 3, Option C sharing
+         rule): no <meta http-equiv="refresh"> and no
+         location.replace( anywhere in public/ — navigation is only
+         ever a user-activated link or button
 """
 import os, re, sys
 
@@ -350,6 +363,25 @@ def main(root):
     add("PASS" if not inv_hits else "FAIL", "INV-01",
         f"inventory violations: {inv_hits}" if inv_hits else
         "public/ holds only publication assets")
+
+    # ---------- SIM-01 / SIM-02 (Round 3) ----------
+    sim1_missing = []
+    for rel in (os.path.join(pub, "shop", "index.html"),
+                os.path.join(pub, "donate", "index.html")):
+        if rel in pub_texts and "SIMULATED" not in pub_texts[rel]:
+            sim1_missing.append(rel)
+    add("PASS" if not sim1_missing else "FAIL", "SIM-01",
+        f"simulation marker missing on {sim1_missing}" if sim1_missing
+        else "flow pages (shop/donate) carry the SIMULATED disclosure")
+    sim2_hits = []
+    for f, t in pub_texts.items():
+        if re.search(r"<meta[^>]+http-equiv\s*=\s*[\"']?refresh", t, re.I):
+            sim2_hits.append(f"{f}: meta refresh")
+        if "location.replace(" in t:
+            sim2_hits.append(f"{f}: location.replace(")
+    add("PASS" if not sim2_hits else "FAIL", "SIM-02",
+        f"auto-redirect mechanisms: {sim2_hits}" if sim2_hits else
+        "no meta refresh / location.replace in public/")
 
     failed = False
     for status, cid, detail in results:
