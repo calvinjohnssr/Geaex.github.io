@@ -1,5 +1,41 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.3 (Round 4 + CG-R4 + CG-R41 hardening).
+"""GEAEXSMP deterministic static validator — v4.4 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening).
+
+v4.4 answers ChatGPT's v4.3 archive verification filing
+(MSG-2026-0007, finding CG-R43-01 HIGH), dispositioned in
+round4/CG-R43-DISPOSITIONS.md. ChatGPT replicated the v4.3 CSP-01
+directive comparison in isolation and demonstrated two false
+acceptances (1 of its 3 cases matched): (1) a policy with a
+DUPLICATE directive — a permissive first connect-src followed by
+the required restrictive one — was accepted, because v4.3 stored
+directives in a dict and the later occurrence silently overwrote
+the earlier, while a browser applies the FIRST occurrence and
+ignores the duplicate (W3C CSP parsing); (2) an otherwise exact
+policy on a <meta> located in <body> was accepted, because v4.3
+searched the whole document for the meta, while the HTML spec
+only honours a CSP meta that is a child of <head>. A demonstrated
+validation-mechanism deficiency, NOT a live security incident:
+the deployed pages exhibit neither pattern (verified against the
+strengthened check in the CG-R43 round — every deployed page's
+single CSP meta is a direct child of <head>, precedes every
+resource load, and carries the exact approved policy).
+  CSP-01 rewritten: the meta is located with a real HTML parser
+         (stdlib html.parser, a document-order scanner recording
+         each element's parent) — not by document-wide search.
+         The check now requires ALL of: exactly ONE CSP meta in
+         the document; that meta a DIRECT CHILD of <head>; the
+         meta positioned BEFORE the first resource-loading
+         element (script, link, img, style, iframe, embed,
+         object, media) in document order; a strict serialized-
+         policy parse in which duplicate directive names FAIL,
+         empty segments (stray separators, trailing semicolon)
+         FAIL, a directive with no value FAILS, and duplicate
+         value tokens inside one directive FAIL; and exact-set
+         equality of BOTH the directive-name set and every
+         directive's value set against the approved policy (an
+         added directive now FAILS — v4.3 only checked the
+         required ones). Regression fixtures: fixtures/
+         run_fixtures_r43.py (CG-VT43..CG-VT57).
 
 v4.3 answers ChatGPT's Round 4.1 independent evidence review
 (MSG-2026-0005, findings CG-R41-01..03), dispositioned in
@@ -242,13 +278,19 @@ Checks:
          Static call-site analysis only — see the header for the
          detection-scope statement and the runtime interception
          leg (smoke-network.js)
-  CSP-01 Content Security Policy (v4.3, CG-R41-02): every
-         public/*.html page carries a CSP <meta> whose policy
-         includes default-src 'self', script-src 'self' (no
-         'unsafe-inline'), style-src 'self' + fonts.googleapis.com,
-         font-src fonts.gstatic.com, img-src 'self',
-         connect-src 'self', form-action 'self', base-uri 'self'
-         and object-src 'none'. Directive reasons: default-src is
+  CSP-01 Content Security Policy (v4.3, CG-R41-02; mechanism
+         rewritten v4.4, CG-R43-01): every public/*.html page
+         carries exactly ONE CSP <meta>, a direct child of <head>,
+         placed before the first resource-loading element, whose
+         policy is EXACTLY default-src 'self', script-src 'self'
+         (no 'unsafe-inline'), style-src 'self' +
+         fonts.googleapis.com, font-src fonts.gstatic.com,
+         img-src 'self', connect-src 'self', form-action 'self',
+         base-uri 'self' and object-src 'none' — duplicate
+         directives, extra directives, altered value sets,
+         duplicate value tokens, empty segments and a meta
+         outside <head> or after a resource load all FAIL.
+         Directive reasons: default-src is
          the deny-by-default baseline; script-src 'self' is real
          because the flow scripts are external files (extracted in
          v4.3) and no inline script remains; style-src allows the
@@ -411,6 +453,69 @@ def parsed_attrs(html_text):
         pass  # malformed HTML: partial collection stands; DOC-01 /
         # structural checks report the breakage separately (CG-V03)
     return c
+
+# ---------- v4.4 (CG-R43-01): CSP meta location scanner -----------
+_VOID_ELEMENTS = {
+    "area", "base", "br", "col", "embed", "hr", "img", "input",
+    "link", "meta", "param", "source", "track", "wbr",
+}
+# Elements whose appearance starts a protected resource load; the
+# CSP meta must precede the first of these in document order or a
+# real browser may load the resource before the policy applies.
+_RESOURCE_ELEMENTS = {
+    "script", "link", "img", "style", "iframe", "embed", "object",
+    "video", "audio", "source", "track", "input", "form",
+}
+
+class _CspScanner(HTMLParser):
+    """Document-order element scanner for CSP-01 (v4.4). Records
+    every CSP <meta> with its parent element, and the position of
+    the first resource-loading element. v4.3 searched the whole
+    document text for a meta and so accepted a policy located in
+    <body> — which the HTML spec ignores; only a CSP meta that is
+    a child of <head> is honoured (ChatGPT CG-R43-01)."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []            # open non-void elements
+        self.order = 0             # start-tag counter
+        self.csp_metas = []        # (order, parent_tag, attr dict)
+        self.first_resource = None  # order of first resource load
+    def _element(self, tag, attrs):
+        self.order += 1
+        parent = self.stack[-1] if self.stack else None
+        d = {}
+        for name, value in attrs:
+            d.setdefault(name.lower(), value)
+        if tag == "meta" and \
+           (d.get("http-equiv") or "").strip().lower() == \
+           "content-security-policy":
+            self.csp_metas.append((self.order, parent, d))
+        if tag in _RESOURCE_ELEMENTS and self.first_resource is None:
+            self.first_resource = self.order
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        self._element(tag, attrs)
+        if tag not in _VOID_ELEMENTS:
+            self.stack.append(tag)
+    def handle_startendtag(self, tag, attrs):
+        self._element(tag.lower(), attrs)
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in self.stack:
+            while self.stack and self.stack[-1] != tag:
+                self.stack.pop()
+            if self.stack:
+                self.stack.pop()
+
+def csp_scan(html_text):
+    s = _CspScanner()
+    try:
+        s.feed(html_text)
+        s.close()
+    except Exception:
+        pass  # partial scan stands; structural checks report the
+        # breakage separately (CG-V03 pattern)
+    return s
 
 # ---------- v4.3 (CG-R41-02): NET-01 call-site analysis -----------
 _NET_CALL_RE = re.compile(
@@ -925,11 +1030,20 @@ def main(root):
         f"network transmission violations: {net_hits}" if net_hits else
         "every network call site in public/ takes a provably same-origin literal destination (static call-site analysis; runtime leg: smoke-network.js)")
 
-    # ---------- CSP-01 (v4.3, CG-R41-02) ----------
-    # Every public HTML page must carry the CSP meta with the
-    # required directives. Reasons per directive are in the header
-    # check list. The meta form is what GitHub Pages allows; no
-    # header-only directive is used or claimed.
+    # ---------- CSP-01 (v4.3, CG-R41-02; rewritten v4.4, CG-R43-01) ----------
+    # Every public HTML page must carry exactly ONE CSP meta, a
+    # direct child of <head>, placed before the first resource
+    # load, whose serialized policy parses strictly and equals
+    # the approved policy exactly — directive names AND value
+    # sets. Reasons per directive are in the header check list.
+    # The meta form is what GitHub Pages allows; no header-only
+    # directive is used or claimed. v4.4 mechanism (CG-R43-01):
+    # the meta is located by the _CspScanner HTML parser (parent
+    # + document order recorded), duplicates are rejected instead
+    # of dict-overwritten (a browser applies the FIRST occurrence
+    # of a duplicated directive and ignores the rest — W3C CSP
+    # parsing), and the key set itself must match exactly, so an
+    # added directive fails too.
     CSP_REQUIRED = (
         ("default-src", {"'self'"}),
         ("script-src", {"'self'"}),
@@ -941,25 +1055,77 @@ def main(root):
         ("base-uri", {"'self'"}),
         ("object-src", {"'none'"}),
     )
+    CSP_REQUIRED_MAP = dict(CSP_REQUIRED)
     csp_problems = []
     for f, t in pub_texts.items():
         if not f.endswith(".html"):
             continue
-        csp_meta = None
-        for adict in parsed_attrs(t).metas:
-            if (adict.get("http-equiv") or "").lower() == \
-               "content-security-policy":
-                csp_meta = adict.get("content", "")
-        if csp_meta is None:
+        scan = csp_scan(t)
+        if not scan.csp_metas:
             csp_problems.append(f"{f}: no Content-Security-Policy meta")
             continue
+        if len(scan.csp_metas) > 1:
+            csp_problems.append(
+                f"{f}: {len(scan.csp_metas)} Content-Security-Policy "
+                f"metas (exactly one required)")
+            continue
+        meta_order, meta_parent, meta_attrs = scan.csp_metas[0]
+        if meta_parent != "head":
+            csp_problems.append(
+                f"{f}: CSP meta is not a direct child of <head> "
+                f"(parent: {meta_parent!r}); a browser ignores a "
+                f"CSP meta outside <head>")
+            continue
+        if scan.first_resource is not None and \
+           scan.first_resource < meta_order:
+            csp_problems.append(
+                f"{f}: a resource-loading element precedes the CSP "
+                f"meta in document order; the policy must be in "
+                f"force before the first resource load")
+            continue
+        content = meta_attrs.get("content")
+        if content is None or not content.strip():
+            csp_problems.append(f"{f}: CSP meta has an empty policy")
+            continue
         directives = {}
-        for part in csp_meta.split(";"):
-            part = part.strip()
-            if not part:
+        malformed = []
+        for part in content.split(";"):
+            if not part.strip():
+                malformed.append("empty segment (stray separator "
+                                 "or trailing semicolon)")
                 continue
             bits = part.split()
-            directives[bits[0].lower()] = set(bits[1:])
+            name = bits[0].lower()
+            if not re.fullmatch(r"[a-z][a-z0-9-]*", name):
+                malformed.append(f"invalid directive name {bits[0]!r}")
+                continue
+            if name in directives:
+                malformed.append(f"duplicate directive {name!r} "
+                                 f"(a browser applies the first "
+                                 f"occurrence and ignores the rest)")
+                continue
+            values = bits[1:]
+            if not values:
+                malformed.append(f"directive {name!r} has no value")
+                continue
+            if len(set(values)) != len(values):
+                malformed.append(f"directive {name!r} repeats a "
+                                 f"value token")
+                continue
+            if any(("," in v) or ("<" in v) or (">" in v)
+                   for v in values):
+                malformed.append(f"directive {name!r} carries a "
+                                 f"malformed value token")
+                continue
+            directives[name] = set(values)
+        for m in malformed:
+            csp_problems.append(f"{f}: CSP policy malformed: {m}")
+        if malformed:
+            continue
+        extra = sorted(set(directives) - set(CSP_REQUIRED_MAP))
+        if extra:
+            csp_problems.append(
+                f"{f}: CSP carries unapproved directives {extra}")
         for name, required in CSP_REQUIRED:
             got = directives.get(name)
             if got is None:
@@ -973,13 +1139,9 @@ def main(root):
                 csp_problems.append(
                     f"{f}: CSP {name} is {sorted(got)}, requires "
                     f"exactly {sorted(required)}")
-        if "'unsafe-inline'" in directives.get("script-src", set()) or \
-           "'unsafe-eval'" in directives.get("script-src", set()):
-            csp_problems.append(f"{f}: CSP script-src weakens itself "
-                                "('unsafe-inline'/'unsafe-eval')")
     add("PASS" if not csp_problems else "FAIL", "CSP-01",
         f"CSP problems: {csp_problems}" if csp_problems else
-        "every public page carries the required Content-Security-Policy meta directives")
+        "every public page carries exactly one CSP meta, a direct child of <head> before any resource load, with the exact approved policy (v4.4: parser-located, duplicates and extra directives rejected)")
 
     # ---------- DSC-01 (v4.2, owner correction B2d) ----------
     # The Round 4 Discord purpose text was superseded by the owner
