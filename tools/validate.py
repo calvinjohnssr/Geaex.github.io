@@ -24,6 +24,9 @@ round4/CG-R4-DISPOSITIONS.md:
   SIM-02 extended: location.assign, location.href/window.location/
          document.location assignments and window.open join meta
          refresh and location.replace as banned mechanisms.
+  LNK-02: required community links must now be actual <a> href
+         attribute values on the home page, not substrings anywhere
+         in the source (CG-R4-02).
   RTE-01 (new): per-fork route inventory — the unified tree must
          contain home, donate, shop, app and status.json routes;
          the link-through (signpost) tree must contain its home
@@ -748,7 +751,9 @@ def main(root):
             "https://map.geaexsmp.net/",
             "https://status.geaexsmp.net/",
         ]
-        missing = [u for u in required_links if u not in home]
+        home_hrefs = re.findall(r"<a\b[^>]*?href\s*=\s*[\"']([^\"']+)[\"']",
+                                home, re.I)
+        missing = [u for u in required_links if u not in home_hrefs]
         add("PASS" if not missing else "FAIL", "LNK-02",
             f"approved links missing from home page: {missing}" if missing else
             "home page carries all owner-approved community/official links")
