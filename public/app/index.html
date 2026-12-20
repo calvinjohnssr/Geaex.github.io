@@ -4,28 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>GEAEXSMP | LinkShare App</title>
+  <title>GEAEXSMP | App discontinued</title>
 
   <meta
     name="description"
-    content="GEAEXSMP LinkShare — the companion app preview. A working personal link library with safe, review-first sharing and the official GEAEXSMP hub."
+    content="The GEAEXSMP companion app concept was discontinued by the server owner. This page explains where to go instead."
   >
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../assets/design.css">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
 </head>
 
 <body>
 
   <div class="preview-banner">
-    DEVELOPMENT PREVIEW &mdash; PAYMENTS DISABLED
+    DEVELOPMENT PREVIEW &mdash; PAYMENTS LIVE (MANUAL FULFILLMENT)
   </div>
 
   <header>
 
     <div class="logo">
+      <img class="logo-img" src="../assets/img/logo.jpg" alt="GEAEXSMP logo" width="44" height="44">
       GEAEX<span>SMP</span>
     </div>
 
@@ -42,229 +44,28 @@
     <section class="hero">
 
       <div class="badge">
-        GEAEXSMP &bull; LINKSHARE PREVIEW
+        GEAEXSMP &bull; APP
       </div>
 
       <h1>
-        LINK<span>SHARE.</span>
+        THIS APP WAS <span>DISCONTINUED.</span>
       </h1>
 
       <p class="hero-description">
-        The GEAEXSMP LinkShare companion, working as a local preview:
-        save links on this device, organise them with categories and
-        favourites, and share safely &mdash; the destination is always
-        shown for review before you continue. Nothing is ever opened
-        automatically.
+        The server owner decided not to continue the LinkShare
+        companion app, so it has been removed from this site. No app
+        is available to install, and nothing here collects or stores
+        your links.
       </p>
 
-    </section>
-
-
-    <section class="donation-card">
-
-      <div class="section">
-
-        <div class="section-title">
-          Add a link
-        </div>
-
-        <div class="section">
-
-          <div class="section-title">
-            Title
-          </div>
-
-          <input
-            id="linkTitle"
-            type="text"
-            maxlength="80"
-            placeholder="What is this link?"
-            autocomplete="off"
-          >
-
-        </div>
-
-        <div class="section">
-
-          <div class="section-title">
-            Link (HTTPS only)
-          </div>
-
-          <input
-            id="linkUrl"
-            type="url"
-            maxlength="500"
-            placeholder="https://example.com/page"
-            autocomplete="off"
-          >
-
-        </div>
-
-        <div class="section">
-
-          <div class="section-title">
-            Category
-          </div>
-
-          <input
-            id="linkCategory"
-            type="text"
-            maxlength="30"
-            list="categorySuggestions"
-            placeholder="Servers, Social, Video…"
-            autocomplete="off"
-          >
-
-          <datalist id="categorySuggestions">
-            <option value="Servers"></option>
-            <option value="Social"></option>
-            <option value="Video"></option>
-            <option value="Guides"></option>
-            <option value="Tools"></option>
-            <option value="Other"></option>
-          </datalist>
-
-        </div>
-
-        <label class="check-row">
-          <input id="linkFavorite" type="checkbox">
-          Favourite
-        </label>
-
-        <div
-          class="error"
-          id="errorMessage"
-        ></div>
-
-        <div class="flow-actions">
-          <button class="btn btn-primary" type="button" id="addButton">
-            Save link on this device
-          </button>
-        </div>
-
-        <p class="small-print">
-          Links are stored only in this browser, on this device. The
-          full installable app (Round 5) moves storage to a dedicated
-          on-device database and adds import/export and QR codes.
-        </p>
-
-      </div>
-
-
-      <div class="section">
-
-        <div class="section-title">
-          Your links
-        </div>
-
-        <div class="filter-row">
-
-          <input
-            id="searchInput"
-            type="text"
-            maxlength="80"
-            placeholder="Search your links"
-            autocomplete="off"
-            aria-label="Search your links"
-          >
-
-          <select id="categoryFilter" aria-label="Filter by category">
-            <option value="">All categories</option>
-          </select>
-
-        </div>
-
-        <label class="check-row">
-          <input id="favoritesOnly" type="checkbox">
-          Favourites only
-        </label>
-
-        <p class="cart-empty" id="linksEmpty">
-          No links saved yet. Add your first link above.
-        </p>
-
-        <div id="linksList"></div>
-
-      </div>
-
-
-      <div class="flow-panel" id="sharePanel" hidden>
-
-        <h3>Review destination</h3>
-
-        <p>
-          You are about to leave this page for the destination below.
-          Check it is the site you expect &mdash; LinkShare never opens
-          a link automatically.
-        </p>
-
-        <div class="note-box">
-          <div class="note-label">
-            Destination
-          </div>
-          <div class="sim-note" id="shareDestination"></div>
-        </div>
-
-        <p id="shareHost"></p>
-
-        <div class="flow-actions">
-          <button class="btn btn-primary" type="button" id="continueButton">
-            Continue to this site
-          </button>
-          <button class="btn btn-secondary" type="button" id="copyButton">
-            Copy link instead
-          </button>
-          <button class="btn btn-secondary" type="button" id="cancelShareButton">
-            Cancel
-          </button>
-        </div>
-
-        <p class="small-print" id="copyResult" aria-live="polite"></p>
-
-      </div>
-
-
-      <div>
-
-        <div class="section-title">
-          Official GEAEXSMP hub
-        </div>
-
-        <div class="card-grid">
-
-          <a class="link-card" href="../">
-            <strong>GEAEXSMP Home</strong>
-            <span>Join address, game modes and official links.</span>
-          </a>
-
-          <a class="link-card" href="https://discord.gg/CfHrTwzwsQ">
-            <strong>Discord</strong>
-            <span>The GEAEXSMP community server.</span>
-          </a>
-
-          <a class="link-card" href="https://geaexsmp.net/">
-            <strong>Website</strong>
-            <span>geaexsmp.net</span>
-          </a>
-
-          <a class="link-card" href="https://rules.geaexsmp.net/">
-            <strong>Rules</strong>
-            <span>rules.geaexsmp.net</span>
-          </a>
-
-          <a class="link-card" href="https://map.geaexsmp.net/">
-            <strong>Live map</strong>
-            <span>map.geaexsmp.net</span>
-          </a>
-
-          <a class="link-card" href="https://status.geaexsmp.net/">
-            <strong>Server status</strong>
-            <span>status.geaexsmp.net</span>
-          </a>
-
-        </div>
-
-      </div>
+      <p class="hero-description">
+        Everything the app pointed to still lives on the official
+        GEAEXSMP sites &mdash; start from the
+        <a href="../">home page</a>, join the
+        <a href="https://discord.gg/CfHrTwzwsQ">Discord</a>, or use
+        the owner's link hub at
+        <a href="https://go.geaexsmp.net/">go.geaexsmp.net</a>.
+      </p>
 
     </section>
 
@@ -274,330 +75,6 @@
   <footer>
     &copy; 2026 GEAEXSMP &bull; Not affiliated with Mojang or Microsoft.
   </footer>
-
-
-  <script>
-
-    /*
-     * GEAEXSMP LinkShare — working LOCAL preview (Round 3).
-     *
-     * Storage: this browser's localStorage only, on this device.
-     * The Round 5 build moves storage to the IndexedDB database
-     * named "geaexsmp-linkshare" and adds the installable PWA,
-     * import/export and QR codes (approved Option C scope).
-     *
-     * Sharing rule (Option C): a saved link is NEVER opened
-     * automatically. Opening always goes through the destination
-     * review panel, which shows the full address and its hostname
-     * and requires an explicit Continue tap. Only HTTPS links
-     * without embedded credentials can be saved.
-     */
-
-    const STORAGE_KEY = "geaexsmp-linkshare";
-
-    const titleInput = document.getElementById("linkTitle");
-    const urlInput = document.getElementById("linkUrl");
-    const categoryInput = document.getElementById("linkCategory");
-    const favoriteInput = document.getElementById("linkFavorite");
-    const errorMessage = document.getElementById("errorMessage");
-    const searchInput = document.getElementById("searchInput");
-    const categoryFilter = document.getElementById("categoryFilter");
-    const favoritesOnly = document.getElementById("favoritesOnly");
-    const linksList = document.getElementById("linksList");
-    const linksEmpty = document.getElementById("linksEmpty");
-    const sharePanel = document.getElementById("sharePanel");
-    const shareDestination = document.getElementById("shareDestination");
-    const shareHost = document.getElementById("shareHost");
-    const copyResult = document.getElementById("copyResult");
-
-    let pendingUrl = null;
-
-    function loadLinks() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveLinks(links) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(links));
-      } catch (e) {
-        showError("This browser would not save the link library.");
-      }
-    }
-
-    function showError(message) {
-      errorMessage.textContent = message;
-      errorMessage.style.display = "block";
-    }
-
-    function hideError() {
-      errorMessage.style.display = "none";
-    }
-
-    function validateUrl(raw) {
-      let parsed;
-      try {
-        parsed = new URL(raw);
-      } catch (e) {
-        return null;
-      }
-      if (parsed.protocol !== "https:") {
-        return null;
-      }
-      if (parsed.username || parsed.password) {
-        return null;
-      }
-      return parsed;
-    }
-
-    function refreshCategoryFilter(links) {
-      const current = categoryFilter.value;
-      const categories = [];
-      for (const link of links) {
-        if (link.category && !categories.includes(link.category)) {
-          categories.push(link.category);
-        }
-      }
-      categories.sort();
-
-      categoryFilter.textContent = "";
-      const all = document.createElement("option");
-      all.value = "";
-      all.textContent = "All categories";
-      categoryFilter.appendChild(all);
-
-      for (const category of categories) {
-        const option = document.createElement("option");
-        option.value = category;
-        option.textContent = category;
-        categoryFilter.appendChild(option);
-      }
-
-      if (categories.includes(current)) {
-        categoryFilter.value = current;
-      }
-    }
-
-    function renderLinks() {
-      const links = loadLinks();
-      refreshCategoryFilter(links);
-
-      const query = searchInput.value.trim().toLowerCase();
-      const category = categoryFilter.value;
-      const favsOnly = favoritesOnly.checked;
-
-      const visible = links.filter((link) => {
-        if (category && link.category !== category) return false;
-        if (favsOnly && !link.favorite) return false;
-        if (query) {
-          const haystack =
-            (link.title + " " + link.url + " " + link.category)
-              .toLowerCase();
-          if (!haystack.includes(query)) return false;
-        }
-        return true;
-      });
-
-      linksList.textContent = "";
-
-      for (const link of visible) {
-        let host = link.url;
-        try {
-          host = new URL(link.url).hostname;
-        } catch (e) {
-          /* stored value was validated on save; keep raw fallback */
-        }
-
-        const item = document.createElement("div");
-        item.className = "saved-link";
-
-        const head = document.createElement("div");
-        head.className = "saved-link-head";
-
-        const title = document.createElement("span");
-        title.className = "saved-link-title";
-        title.textContent = link.title;
-
-        const hostEl = document.createElement("span");
-        hostEl.className = "saved-link-host";
-        hostEl.textContent = host;
-
-        head.append(title, hostEl);
-
-        const meta = document.createElement("div");
-        meta.className = "saved-link-meta";
-
-        const catTag = document.createElement("span");
-        catTag.className = "tag tag-preview";
-        catTag.textContent = link.category || "Other";
-        meta.appendChild(catTag);
-
-        if (link.favorite) {
-          const favTag = document.createElement("span");
-          favTag.className = "tag tag-preview";
-          favTag.textContent = "Favourite";
-          meta.appendChild(favTag);
-        }
-
-        const actions = document.createElement("div");
-        actions.className = "saved-link-actions";
-
-        const openBtn = document.createElement("button");
-        openBtn.type = "button";
-        openBtn.className = "btn-small";
-        openBtn.textContent = "Review & open";
-        openBtn.addEventListener("click", () => openShare(link));
-
-        const favBtn = document.createElement("button");
-        favBtn.type = "button";
-        favBtn.className = "btn-small";
-        favBtn.textContent = link.favorite
-          ? "Unfavourite"
-          : "Favourite";
-        favBtn.setAttribute(
-          "aria-pressed",
-          link.favorite ? "true" : "false"
-        );
-        favBtn.addEventListener("click", () => {
-          const all = loadLinks();
-          const entry = all.find((l) => l.id === link.id);
-          if (entry) {
-            entry.favorite = !entry.favorite;
-            saveLinks(all);
-            renderLinks();
-          }
-        });
-
-        const deleteBtn = document.createElement("button");
-        deleteBtn.type = "button";
-        deleteBtn.className = "btn-remove";
-        deleteBtn.textContent = "Delete";
-        deleteBtn.addEventListener("click", () => {
-          saveLinks(loadLinks().filter((l) => l.id !== link.id));
-          renderLinks();
-        });
-
-        actions.append(openBtn, favBtn, deleteBtn);
-
-        item.append(head, meta, actions);
-        linksList.appendChild(item);
-      }
-
-      if (links.length === 0) {
-        linksEmpty.textContent =
-          "No links saved yet. Add your first link above.";
-        linksEmpty.hidden = false;
-      } else if (visible.length === 0) {
-        linksEmpty.textContent =
-          "No saved links match your search or filters.";
-        linksEmpty.hidden = false;
-      } else {
-        linksEmpty.hidden = true;
-      }
-    }
-
-    function openShare(link) {
-      const parsed = validateUrl(link.url);
-      if (!parsed) {
-        showError(
-          "That saved link is not a valid HTTPS address and cannot be opened."
-        );
-        return;
-      }
-      hideError();
-      pendingUrl = parsed.href;
-      shareDestination.textContent = parsed.href;
-      shareHost.textContent =
-        "Destination host: " + parsed.hostname;
-      copyResult.textContent = "";
-      sharePanel.hidden = false;
-      sharePanel.scrollIntoView({ block: "nearest" });
-    }
-
-    document.getElementById("addButton").addEventListener(
-      "click",
-      () => {
-        hideError();
-
-        const title = titleInput.value.trim();
-        if (!title) {
-          showError("Give the link a title.");
-          return;
-        }
-
-        const rawUrl = urlInput.value.trim();
-        const parsed = validateUrl(rawUrl);
-        if (!parsed) {
-          showError(
-            "Enter a valid HTTPS link. Links with embedded usernames or passwords are not accepted."
-          );
-          return;
-        }
-
-        const links = loadLinks();
-        links.push({
-          id: Date.now().toString(36) + links.length.toString(36),
-          title: title,
-          url: parsed.href,
-          category: categoryInput.value.trim() || "Other",
-          favorite: favoriteInput.checked,
-          addedAt: new Date().toISOString()
-        });
-        saveLinks(links);
-
-        titleInput.value = "";
-        urlInput.value = "";
-        categoryInput.value = "";
-        favoriteInput.checked = false;
-
-        renderLinks();
-      }
-    );
-
-    document.getElementById("continueButton").addEventListener(
-      "click",
-      () => {
-        if (pendingUrl) {
-          window.open(pendingUrl, "_blank", "noopener");
-        }
-        sharePanel.hidden = true;
-        pendingUrl = null;
-      }
-    );
-
-    document.getElementById("copyButton").addEventListener(
-      "click",
-      async () => {
-        if (!pendingUrl) return;
-        try {
-          await navigator.clipboard.writeText(pendingUrl);
-          copyResult.textContent = "Copied: " + pendingUrl;
-        } catch (e) {
-          copyResult.textContent = "Copy this link: " + pendingUrl;
-        }
-      }
-    );
-
-    document.getElementById("cancelShareButton").addEventListener(
-      "click",
-      () => {
-        sharePanel.hidden = true;
-        pendingUrl = null;
-      }
-    );
-
-    searchInput.addEventListener("input", renderLinks);
-    categoryFilter.addEventListener("change", renderLinks);
-    favoritesOnly.addEventListener("change", renderLinks);
-
-    renderLinks();
-
-  </script>
 
 </body>
 </html>

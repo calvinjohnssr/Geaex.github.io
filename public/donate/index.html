@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>GEAEXSMP | Lifesteal Donations</title>
+  <title>GEAEXSMP | Donations</title>
 
   <meta
     name="description"
-    content="Support GEAEXSMP Lifesteal SMP with a donation. Interactive preview with a simulated donation flow; no real payment can be made."
+    content="Support GEAEXSMP with a donation. Payments are live via Cash App with manual fulfillment by the server owner."
   >
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
 <body>
 
   <div class="preview-banner">
-    DEVELOPMENT PREVIEW &mdash; PAYMENTS DISABLED
+    DEVELOPMENT PREVIEW &mdash; PAYMENTS LIVE (MANUAL FULFILLMENT)
   </div>
 
   <header>
@@ -44,7 +44,7 @@
     <section class="hero">
 
       <div class="badge">
-        GEAEXSMP • LIFESTEAL SMP
+        GEAEXSMP • DONATIONS
       </div>
 
       <h1>
@@ -52,9 +52,14 @@
       </h1>
 
       <p class="hero-description">
-        Help keep GEAEXSMP alive and growing.
-        Every donation helps support the server
-        and improve the Lifesteal experience.
+        Donations help cover the costs of running GEAEXSMP.
+      </p>
+
+      <p class="hero-description">
+        This is the development preview of the redesigned donations
+        page, published on the project fork &mdash; it is not the
+        production site. Donations here are live: the flow hands off
+        to Cash App, and the server owner fulfills manually.
       </p>
 
     </section>
@@ -82,58 +87,6 @@
           Bedrock players: enter your gamertag exactly as it appears
           in game, spaces included.
         </p>
-
-      </div>
-
-
-      <!-- BNC Toggle -->
-
-      <div class="section">
-
-        <div class="section-title">
-          Are you from BNC?
-        </div>
-
-        <div class="bnc-row">
-
-          <label class="toggle">
-
-            <input
-              id="bncToggle"
-              type="checkbox"
-            >
-
-            <span class="slider"></span>
-
-          </label>
-
-          <span class="bnc-text">
-            Yes, I'm from BNC
-          </span>
-
-        </div>
-
-      </div>
-
-
-      <!-- Discord -->
-
-      <div
-        class="section"
-        id="discordSection"
-      >
-
-        <div class="section-title">
-          Discord Username
-        </div>
-
-        <input
-          id="discordName"
-          type="text"
-          maxlength="50"
-          placeholder="Enter your Discord username"
-          autocomplete="off"
-        >
 
       </div>
 
@@ -228,7 +181,7 @@
       <div class="note-box">
 
         <div class="note-label">
-          Donation Note (preview)
+          Donation note &mdash; paste this into Cash App
         </div>
 
         <div id="notePreview">
@@ -248,7 +201,7 @@
 
       <div class="flow-actions">
         <button class="btn btn-primary" type="button" id="reviewButton">
-          Review donation (preview)
+          Review donation
         </button>
       </div>
 
@@ -263,21 +216,41 @@
 
         <div class="note-box">
           <div class="note-label">
-            Payment note (preview)
+            Payment note &mdash; paste this into Cash App
           </div>
           <div class="sim-note" id="reviewNote"></div>
         </div>
 
+        <div class="flow-actions">
+          <button class="btn btn-secondary" type="button" id="copyNoteButton">
+            Copy payment note
+          </button>
+        </div>
+
+        <p class="small-print" id="copyResult" aria-live="polite">
+          If copying does not work, select the note text above and
+          copy it manually &mdash; the note must reach Cash App
+          exactly as shown, or the owner cannot match your donation.
+        </p>
+
         <p>
-          In the live flow, this note is how the server owner matches a
-          donation to your account. Here it is generated for preview
-          only.
+          <strong>Opening Cash App is not a payment.</strong> Your
+          donation counts only when you send the payment inside Cash
+          App with the note above, for the amount shown. Fulfillment
+          is manual &mdash; the owner handles every donation by hand
+          after seeing your payment. <strong>No timeframe is
+          promised.</strong> If you need help, support is through
+          Discord tickets in the
+          <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP
+          Discord</a>. There is no automated payment verification.
         </p>
 
         <div class="flow-actions">
-          <button class="btn btn-primary" type="button" id="completeButton">
-            Complete simulated donation (preview)
-          </button>
+          <a class="btn btn-primary" id="payButton"
+             href="https://cash.app/$iiGeaex" target="_blank"
+             rel="noopener">
+            Open Cash App &mdash; donate to $iiGeaex
+          </a>
           <button class="btn btn-secondary" type="button" id="backButton">
             Back
           </button>
@@ -286,24 +259,34 @@
       </div>
 
 
-      <!-- Simulated confirmation -->
+      <!-- After opening Cash App -->
 
-      <div class="flow-panel" id="confirmPanel" hidden>
+      <div class="flow-panel" id="payPanel" hidden>
 
-        <h3>SIMULATED DONATION &mdash; COMPLETE</h3>
+        <h3>Next steps in Cash App</h3>
 
         <p>
-          This was a simulation. <strong>No payment was taken, nothing
-          is owed, and no donation has been made.</strong> When the
-          server owner approves payments, this same flow will hand off
-          to the real payment step instead of ending here.
+          Cash App opened in a new tab. To complete your donation:
+          send the amount shown in your review to
+          <strong>$iiGeaex</strong>, paste the payment note exactly
+          as generated, and send. Opening Cash App is not a
+          payment &mdash; nothing is donated until the payment
+          itself is sent with the note.
+        </p>
+
+        <p>
+          After you donate, fulfillment is manual: the owner handles
+          it by hand. No timeframe is promised. For help, open a
+          support ticket in the
+          <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP
+          Discord</a>.
         </p>
 
         <div class="note-box">
           <div class="note-label">
-            What you previewed
+            Your donation note
           </div>
-          <div class="sim-note" id="confirmSummary"></div>
+          <div class="sim-note" id="paySummary"></div>
         </div>
 
         <div class="flow-actions">
@@ -321,12 +304,12 @@
 
         <strong>How it works:</strong>
 
-        Enter your exact Minecraft username, select whether
-        you're from BNC, then choose your donation amount and
-        review the donation note. This is an interactive
-        development preview: the flow ends on a simulated
-        confirmation, so no donation can actually be sent
-        from this page yet.
+        Enter your exact Minecraft username, choose your donation
+        amount, and review the donation note. Then open Cash App,
+        send the amount to $iiGeaex with the note pasted in, and
+        send. The owner fulfills donations manually &mdash; no
+        timeframe is promised, and support is through Discord
+        tickets.
 
       </div>
 
@@ -343,28 +326,24 @@
   <script>
 
     /*
-     * GEAEXSMP donations preview — working flow, SIMULATED completion.
+     * GEAEXSMP donations — owner-approved live manual flow
+     * (Austin decisions 1, 7, 8, 9, 10, Dec 20, 2026).
      *
-     * The simulation boundary is absolute: this script never opens,
-     * links to, or hands off to any payment destination. The final
-     * action ends on the simulation confirmation panel. Real payment
-     * activation requires the server owner's documented approval.
+     * The only payment destination is the owner's Cash App,
+     * https://cash.app/$iiGeaex, opened in a new tab from the
+     * review step. Opening Cash App is not a payment; fulfillment
+     * is manual and no timeframe is promised. No automated
+     * payment verification exists or is represented.
      *
-     * The payment note uses the PROPOSED format (owner decision
-     * pending): GEAEXSMP | <exact in-game name> | Donation | <amount>
+     * The payment note uses the APPROVED format:
+     * GEAEXSMP | <exact in-game name> | Donation | <amount>
+     *
+     * The BNC question and its Discord field were removed by
+     * owner decision 10; this page collects no Discord username.
      */
 
     const minecraftInput =
       document.getElementById("minecraftName");
-
-    const discordInput =
-      document.getElementById("discordName");
-
-    const bncToggle =
-      document.getElementById("bncToggle");
-
-    const discordSection =
-      document.getElementById("discordSection");
 
     const notePreview =
       document.getElementById("notePreview");
@@ -381,11 +360,14 @@
     const reviewNote =
       document.getElementById("reviewNote");
 
-    const confirmPanel =
-      document.getElementById("confirmPanel");
+    const payPanel =
+      document.getElementById("payPanel");
 
-    const confirmSummary =
-      document.getElementById("confirmSummary");
+    const paySummary =
+      document.getElementById("paySummary");
+
+    const copyResult =
+      document.getElementById("copyResult");
 
     const amountButtons =
       document.querySelectorAll(".donation-button");
@@ -462,38 +444,6 @@
     );
 
 
-    discordInput.addEventListener(
-      "input",
-      () => {
-
-        hideError();
-
-      }
-    );
-
-
-    bncToggle.addEventListener(
-      "change",
-      () => {
-
-        hideError();
-
-        if (bncToggle.checked) {
-
-          discordSection.style.display =
-            "block";
-
-        } else {
-
-          discordSection.style.display =
-            "none";
-
-        }
-
-      }
-    );
-
-
     amountButtons.forEach((button) => {
 
       button.addEventListener(
@@ -515,7 +465,7 @@
           });
 
           reviewPanel.hidden = true;
-          confirmPanel.hidden = true;
+          payPanel.hidden = true;
 
           updateNote();
 
@@ -550,32 +500,36 @@
           return;
         }
 
-        const discord =
-          discordInput.value.trim();
-
-        if (bncToggle.checked && !discord) {
-
-          showError(
-            "Enter your Discord username, or switch off the BNC option."
-          );
-
-          return;
-        }
-
-        let summary =
+        reviewSummary.textContent =
           "Donation of $" + selectedAmount + " for " + minecraft + ".";
-
-        if (bncToggle.checked) {
-          summary += " BNC member (Discord: " + discord + ").";
-        }
-
-        reviewSummary.textContent = summary;
 
         reviewNote.textContent = getDonationNote();
 
-        confirmPanel.hidden = true;
+        payPanel.hidden = true;
         reviewPanel.hidden = false;
         reviewPanel.scrollIntoView({ block: "nearest" });
+
+      }
+    );
+
+
+    document.getElementById("copyNoteButton").addEventListener(
+      "click",
+      async () => {
+
+        try {
+
+          await navigator.clipboard.writeText(getDonationNote());
+
+          copyResult.textContent =
+            "Payment note copied. Paste it into Cash App exactly as shown.";
+
+        } catch (e) {
+
+          copyResult.textContent =
+            "Copying did not work — select the note text above and copy it manually. The note must reach Cash App exactly as shown.";
+
+        }
 
       }
     );
@@ -591,17 +545,16 @@
     );
 
 
-    document.getElementById("completeButton").addEventListener(
+    document.getElementById("payButton").addEventListener(
       "click",
       () => {
 
-        confirmSummary.textContent =
+        paySummary.textContent =
           getDonationNote() +
-          " — simulated only, nothing charged.";
+          " — send this amount to $iiGeaex in Cash App, with the note above.";
 
-        reviewPanel.hidden = true;
-        confirmPanel.hidden = false;
-        confirmPanel.scrollIntoView({ block: "nearest" });
+        payPanel.hidden = false;
+        payPanel.scrollIntoView({ block: "nearest" });
 
       }
     );
@@ -618,7 +571,8 @@
           other.setAttribute("aria-pressed", "false");
         });
 
-        confirmPanel.hidden = true;
+        payPanel.hidden = true;
+        reviewPanel.hidden = true;
 
         hideError();
 

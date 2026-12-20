@@ -21,7 +21,7 @@
 <body>
 
   <div class="preview-banner">
-    DEVELOPMENT PREVIEW &mdash; PAYMENTS DISABLED
+    DEVELOPMENT PREVIEW &mdash; PAYMENTS LIVE (MANUAL FULFILLMENT)
   </div>
 
   <header>
@@ -111,9 +111,50 @@
         <ul class="link-list">
           <li><a href="https://discord.gg/CfHrTwzwsQ">Discord</a> <span>&mdash; discord.gg/CfHrTwzwsQ</span></li>
           <li><a href="https://geaexsmp.net/">Website</a> <span>&mdash; geaexsmp.net</span></li>
+          <li><a href="https://shop.geaexsmp.net/">Live shop</a> <span>&mdash; shop.geaexsmp.net (the production store)</span></li>
           <li><a href="https://rules.geaexsmp.net/">Rules</a> <span>&mdash; rules.geaexsmp.net</span></li>
           <li><a href="https://map.geaexsmp.net/">Live map</a> <span>&mdash; map.geaexsmp.net</span></li>
           <li><a href="https://status.geaexsmp.net/">Server status</a> <span>&mdash; status.geaexsmp.net</span></li>
+          <li><a href="https://gnc.geaexsmp.net/">Bedrock network status</a> <span>&mdash; gnc.geaexsmp.net</span></li>
+          <li><a href="https://go.geaexsmp.net/">Link hub</a> <span>&mdash; go.geaexsmp.net</span></li>
+        </ul>
+
+        <p class="small-print">
+          The status at the top of this page comes from a snapshot
+          held on this preview site and is labelled with the time it
+          was last checked. The
+          <a href="https://status.geaexsmp.net/">live status page</a>
+          is the source of truth.
+        </p>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-title">
+          Community
+        </div>
+
+        <ul class="link-list">
+          <li><a href="https://facebook.com/groups/1826339348418647/">Facebook group</a> <span>&mdash; the GEAEXSMP community group</span></li>
+          <li><a href="https://facebook.com/profile.php?id=1428018050398989">Facebook Page</a> <span>&mdash; the GEAEXSMP Page</span></li>
+          <li><a href="https://geaexsmp.net/legal">Terms &amp; Privacy</a> <span>&mdash; geaexsmp.net/legal</span></li>
+        </ul>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-title">
+          Vote for the server
+        </div>
+
+        <ul class="link-list">
+          <li><a href="https://minecraftservers.org/vote/696685">Vote on MinecraftServers.org</a></li>
+          <li><a href="https://minecraft-server-list.com/server/525280/">Vote on Minecraft-Server-List.com</a></li>
+          <li><a href="https://www.minerank.com/geaexsmp/vote">Vote on MineRank</a></li>
         </ul>
 
       </div>
@@ -134,12 +175,12 @@
 
           <a class="link-card" href="shop/">
             <strong>Shop</strong>
-            <span>Ranks and crate keys &mdash; preview.</span>
+            <span>Ranks and crate keys.</span>
           </a>
 
-          <a class="link-card" href="app/">
-            <strong>LinkShare App</strong>
-            <span>The GEAEXSMP companion app &mdash; preview.</span>
+          <a class="link-card" href="https://geaexsmp.net/">
+            <strong>Live GEAEXSMP site</strong>
+            <span>The production website &mdash; geaexsmp.net.</span>
           </a>
 
         </div>
@@ -211,7 +252,7 @@
         if (!s || !s.checked_at_utc || s.status === "unavailable") {
 
           statusText.textContent =
-            "SERVER STATUS NOT VERIFIED";
+            "SERVER STATUS NOT VERIFIED — LAST CHECKED: NOT YET CHECKED";
 
           return;
         }

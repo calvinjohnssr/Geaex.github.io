@@ -697,12 +697,12 @@ footer a {
   margin-top: var(--space-4);
 }
 
-/* ---------- Round 3: working preview flows (cart / donate / app) ----------
-   Added in Round 3 for the interactive preview: shop cart, simulated
-   checkout review + confirmation, donation flow, and the local
-   LinkShare library. Same tokens, same primitives; nothing here styles
-   a real payment action — the confirmation state is a simulation
-   state, styled as a notice, never as a payment success claim. */
+/* ---------- Round 3/4: working flows (cart / donate) ----------
+   Added in Round 3 for the interactive preview (shop cart, checkout
+   review, donation flow) and carried into Round 4, where the flows
+   became the owner-approved live manual checkout (Austin decisions
+   1, 7, 8). The link-library styles were removed in Round 4
+   (decision 5: app discontinued). Same tokens, same primitives. */
 
 [hidden] {
   display: none !important;
@@ -867,103 +867,12 @@ select:focus {
   margin-top: var(--space-4);
 }
 
-/* LinkShare local library */
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.filter-row > * {
-  flex: 1 1 180px;
-}
-
-.check-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
-  color: var(--color-text-soft);
-  font-size: 0.92rem;
-}
-
-.check-row input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--color-accent-strong);
-}
-
-.saved-link {
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid #202c34;
-}
-
-.saved-link:last-child {
-  border-bottom: none;
-}
-
-.saved-link-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-
-.saved-link-title {
-  font-weight: var(--weight-bold);
-  font-size: var(--text-base);
-}
-
-.saved-link-host {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  word-break: break-all;
-}
-
-.saved-link-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.saved-link-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.btn-small {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-border-neutral);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-raised);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.btn-small:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
-.btn-small[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: rgba(53, 255, 114, 0.08);
-}
-
-/* ---------- Round 3: working preview flows (cart / donate / app) ----------
-   Added in Round 3 for the interactive preview: shop cart, simulated
-   checkout review + confirmation, donation flow, and the local
-   LinkShare library. Same tokens, same primitives; nothing here styles
-   a real payment action — the confirmation state is a simulation
-   state, styled as a notice, never as a payment success claim. */
+/* ---------- Round 3/4: working flows (cart / donate) ----------
+   Added in Round 3 for the interactive preview (shop cart, checkout
+   review, donation flow) and carried into Round 4, where the flows
+   became the owner-approved live manual checkout (Austin decisions
+   1, 7, 8). The link-library styles were removed in Round 4
+   (decision 5: app discontinued). Same tokens, same primitives. */
 
 [hidden] {
   display: none !important;
@@ -1126,97 +1035,6 @@ select:focus {
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-4);
-}
-
-/* LinkShare local library */
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.filter-row > * {
-  flex: 1 1 180px;
-}
-
-.check-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 44px;
-  color: var(--color-text-soft);
-  font-size: 0.92rem;
-}
-
-.check-row input[type="checkbox"] {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--color-accent-strong);
-}
-
-.saved-link {
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid #202c34;
-}
-
-.saved-link:last-child {
-  border-bottom: none;
-}
-
-.saved-link-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-2);
-}
-
-.saved-link-title {
-  font-weight: var(--weight-bold);
-  font-size: var(--text-base);
-}
-
-.saved-link-host {
-  color: var(--color-muted);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  word-break: break-all;
-}
-
-.saved-link-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.saved-link-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.btn-small {
-  min-height: 44px;
-  padding: 8px 16px;
-  border: 1px solid var(--color-border-neutral);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-raised);
-  color: var(--color-text);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  cursor: pointer;
-}
-
-.btn-small:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-}
-
-.btn-small[aria-pressed="true"] {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: rgba(53, 255, 114, 0.08);
 }
 
 /* ---------- Artwork round: Austin's real brand artwork ----------

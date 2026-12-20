@@ -8,7 +8,7 @@
 
   <meta
     name="description"
-    content="GEAEXSMP shop preview — ranks and crate keys. Interactive preview with a simulated checkout; no real payment can be made."
+    content="GEAEXSMP shop — ranks and crate keys. Payments are live via Cash App with manual fulfillment by the server owner."
   >
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +21,7 @@
 <body>
 
   <div class="preview-banner">
-    DEVELOPMENT PREVIEW &mdash; PAYMENTS DISABLED
+    DEVELOPMENT PREVIEW &mdash; PAYMENTS LIVE (MANUAL FULFILLMENT)
   </div>
 
   <header>
@@ -52,10 +52,13 @@
       </h1>
 
       <p class="hero-description">
-        This is an interactive development preview of the GEAEXSMP shop.
-        You can build a cart and walk through the full checkout &mdash;
-        the checkout is simulated, so no payment can be taken and
-        nothing can actually be purchased yet.
+        This is the development preview of the redesigned GEAEXSMP
+        shop, published on the project fork &mdash; it is not the
+        production site. Payments here are live: checkout hands off
+        to Cash App, and the server owner fulfills every order
+        manually. The production store is the
+        <a href="https://shop.geaexsmp.net/">live shop at
+        shop.geaexsmp.net</a>.
       </p>
 
     </section>
@@ -98,9 +101,11 @@
         </div>
 
         <p class="small-print">
-          Rank benefits are being confirmed with the server owner &mdash;
-          ask in <a href="https://discord.gg/CfHrTwzwsQ">Discord</a> for
-          current details.
+          Rank benefits are confirmed in Discord &mdash; ask in the
+          <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP Discord</a>
+          for the current benefit details before buying. Only names
+          and prices are shown here until the owner publishes the
+          benefit list.
         </p>
 
       </div>
@@ -144,8 +149,7 @@
         </div>
 
         <p class="cart-empty" id="cartEmpty">
-          Your cart is empty. Add a rank above to try the preview
-          checkout.
+          Your cart is empty. Add a rank above to check out.
         </p>
 
         <ul class="cart-list" id="cartList"></ul>
@@ -156,7 +160,7 @@
         </div>
 
         <p class="small-print">
-          Totals are item prices only, shown for the preview.
+          Totals are item prices only. No tax is added.
         </p>
 
       </div>
@@ -203,6 +207,12 @@
             autocomplete="off"
           >
 
+          <p class="small-print">
+            Collected for one purpose only: so the owner can contact
+            you about fulfilling your order. Support is handled
+            through Discord tickets.
+          </p>
+
         </div>
 
         <div
@@ -212,7 +222,7 @@
 
         <div class="flow-actions">
           <button class="btn btn-primary" type="button" id="reviewButton">
-            Review order (preview)
+            Review order
           </button>
         </div>
 
@@ -227,21 +237,41 @@
 
         <div class="note-box">
           <div class="note-label">
-            Payment note (preview)
+            Payment note &mdash; paste this into Cash App
           </div>
           <div class="sim-note" id="notePreview"></div>
         </div>
 
+        <div class="flow-actions">
+          <button class="btn btn-secondary" type="button" id="copyNoteButton">
+            Copy payment note
+          </button>
+        </div>
+
+        <p class="small-print" id="copyResult" aria-live="polite">
+          If copying does not work, select the note text above and
+          copy it manually &mdash; the note must reach Cash App
+          exactly as shown, or the owner cannot match your payment.
+        </p>
+
         <p>
-          In the live shop, this note is how the server owner matches a
-          payment to your account. Here it is generated for preview
-          only.
+          <strong>Opening Cash App is not a payment.</strong> Your
+          order counts only when you send the payment inside Cash
+          App with the note above, for the total shown. Fulfillment
+          is manual &mdash; the owner delivers your purchase by hand
+          after seeing your payment. <strong>No timeframe is
+          promised.</strong> If you need help, support is through
+          Discord tickets in the
+          <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP
+          Discord</a>. There is no automated payment verification.
         </p>
 
         <div class="flow-actions">
-          <button class="btn btn-primary" type="button" id="completeButton">
-            Complete simulated purchase (preview)
-          </button>
+          <a class="btn btn-primary" id="payButton"
+             href="https://cash.app/$iiGeaex" target="_blank"
+             rel="noopener">
+            Open Cash App &mdash; pay $iiGeaex
+          </a>
           <button class="btn btn-secondary" type="button" id="backButton">
             Back to cart
           </button>
@@ -250,22 +280,31 @@
       </div>
 
 
-      <div class="flow-panel" id="confirmPanel" hidden>
+      <div class="flow-panel" id="payPanel" hidden>
 
-        <h3>SIMULATED CHECKOUT &mdash; COMPLETE</h3>
+        <h3>Next steps in Cash App</h3>
 
         <p>
-          This was a simulation. <strong>No payment was taken, nothing
-          is owed, and no order has been placed.</strong> When the
-          server owner approves payments, this same flow will hand off
-          to the real payment step instead of ending here.
+          Cash App opened in a new tab. To complete your order:
+          send the total shown in your review to <strong>$iiGeaex</strong>,
+          paste the payment note exactly as generated, and send.
+          Opening Cash App is not a payment &mdash; nothing is
+          ordered until the payment itself is sent with the note.
+        </p>
+
+        <p>
+          After you pay, fulfillment is manual: the owner delivers
+          your purchase by hand. No timeframe is promised. For help,
+          open a support ticket in the
+          <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP
+          Discord</a>.
         </p>
 
         <div class="note-box">
           <div class="note-label">
-            What you previewed
+            Your payment note
           </div>
-          <div class="sim-note" id="confirmSummary"></div>
+          <div class="sim-note" id="paySummary"></div>
         </div>
 
         <div class="flow-actions">
@@ -289,12 +328,15 @@
   <script>
 
     /*
-     * GEAEXSMP shop preview — working cart, SIMULATED checkout.
+     * GEAEXSMP shop — working cart, owner-approved live manual
+     * checkout (Austin decisions 1, 7, 8, Dec 20, 2026).
      *
-     * The simulation boundary is absolute: this script never opens,
-     * links to, or hands off to any payment destination. The final
-     * action ends on the simulation confirmation panel. Real payment
-     * activation requires the server owner's documented approval.
+     * The only payment destination is the owner's Cash App,
+     * https://cash.app/$iiGeaex, opened in a new tab from the
+     * review step. Opening Cash App is not a payment; fulfillment
+     * is manual and no timeframe is promised. This script never
+     * represents automated payment verification, because none
+     * exists.
      */
 
     const CATALOGUE = {
@@ -315,8 +357,9 @@
     const reviewPanel = document.getElementById("reviewPanel");
     const reviewSummary = document.getElementById("reviewSummary");
     const notePreview = document.getElementById("notePreview");
-    const confirmPanel = document.getElementById("confirmPanel");
-    const confirmSummary = document.getElementById("confirmSummary");
+    const payPanel = document.getElementById("payPanel");
+    const paySummary = document.getElementById("paySummary");
+    const copyResult = document.getElementById("copyResult");
 
     function money(cents) {
       return "$" + (cents / 100).toFixed(2);
@@ -462,9 +505,24 @@
 
         notePreview.textContent = buildNotes(name).join("\n");
 
-        confirmPanel.hidden = true;
+        payPanel.hidden = true;
         reviewPanel.hidden = false;
         reviewPanel.scrollIntoView({ block: "nearest" });
+      }
+    );
+
+    document.getElementById("copyNoteButton").addEventListener(
+      "click",
+      async () => {
+        const note = notePreview.textContent;
+        try {
+          await navigator.clipboard.writeText(note);
+          copyResult.textContent =
+            "Payment note copied. Paste it into Cash App exactly as shown.";
+        } catch (e) {
+          copyResult.textContent =
+            "Copying did not work — select the note text above and copy it manually. The note must reach Cash App exactly as shown.";
+        }
       }
     );
 
@@ -475,18 +533,17 @@
       }
     );
 
-    document.getElementById("completeButton").addEventListener(
+    document.getElementById("payButton").addEventListener(
       "click",
       () => {
         const name = nameInput.value.trim();
-        confirmSummary.textContent =
+        paySummary.textContent =
           buildNotes(name).join("\n") +
-          "\nTotal previewed: " + money(cartTotalCents()) +
-          " — simulated only, nothing charged.";
+          "\nTotal to send: " + money(cartTotalCents()) +
+          " — to $iiGeaex in Cash App, with the note above.";
 
-        reviewPanel.hidden = true;
-        confirmPanel.hidden = false;
-        confirmPanel.scrollIntoView({ block: "nearest" });
+        payPanel.hidden = false;
+        payPanel.scrollIntoView({ block: "nearest" });
       }
     );
 
@@ -495,7 +552,8 @@
       () => {
         cart.clear();
         renderCart();
-        confirmPanel.hidden = true;
+        payPanel.hidden = true;
+        reviewPanel.hidden = true;
         hideError();
       }
     );

@@ -1,9 +1,31 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v3 (Round 3 extension).
+"""GEAEXSMP deterministic static validator — v4 (Round 4: owner decisions).
 
-v3 adds SIM-01 / SIM-02 for the working preview flows. No v2 check
-was removed or weakened; the additions are recorded in
-round3/ROUND3-REPORT.md.
+v4 applies Austin Johns' owner decisions of Dec 20, 2026
+(AUSTIN-DECISIONS.md). Changed checks, each with its reason:
+  PV-01 -> PAY-01: the blanket "no cash.app" ban is replaced by an
+         exact-destination rule — the ONLY permitted payment
+         destination is https://cash.app/$iiGeaex (decision 1:
+         $iiGeaex approved for Donations and Shop). Any other
+         cash.app handle or any other payment service FAILS.
+  PV-03 changed semantics: pages must carry "DEVELOPMENT PREVIEW"
+         and must NOT claim "PAYMENTS DISABLED" (decisions 1 + 8:
+         payments are live-manual on this preview; the old wording
+         would now be false).
+  SIM-01 -> PAY-02: the simulation-disclosure check is replaced by
+         the manual-fulfillment disclosure check (decisions 1, 7, 8:
+         the flow is real now, so the pages must disclose that
+         opening Cash App is not a payment, fulfillment is manual,
+         and no timeframe is promised).
+  New: TAX-01 (decision 8: no tax line), BNC-01 (decision 10: BNC
+         removed from Donations), DON-01 (decision 9: approved
+         donations purpose sentence), YT-01 (decision 11: no YouTube),
+         HUB-01 (decision 11: no Hub address, no server port),
+         LNK-01 (decision 5: LinkShare discontinued/removed),
+         LNK-02 (decisions 6 + 11: approved community links on the
+         home page of the unified site).
+No other check was removed or weakened; the full history is in
+round4/ROUND4-REPORT.md.
 
 Usage: python3 validate.py <repo-tree-dir>
 Prints one line per check: PASS|FAIL|WARN <check-id> <detail>.
@@ -44,25 +66,54 @@ Checks:
          when they appear as whole-dollar amounts there; decimal
          prices outside a product binding and outside donate pages
          must belong to the approved price set
-  PV-01  no "cash.app" anywhere in public/ (case-insensitive)
+  PAY-01 sole payment destination (v4, replaces PV-01; decision 1):
+         every cash.app reference in public/ must be the approved
+         destination https://cash.app/$iiGeaex (bare handle, optional
+         trailing slash); any other cash.app handle, and any other
+         payment service (PayPal, Venmo, Ko-fi, Patreon), FAILS
   PV-02  no "lifesteal online" anywhere in public/ (case-insensitive,
          CG-V04)
-  PV-03  preview marker required (CG-V04): every public/*.html page
-         carries the visible preview notice — both "DEVELOPMENT
-         PREVIEW" and "PAYMENTS DISABLED" present
+  PV-03  preview marker (CG-V04, semantics updated in v4): every
+         public/*.html page carries "DEVELOPMENT PREVIEW", and no
+         public file claims "PAYMENTS DISABLED" (decisions 1 + 8)
   INV-01 publication inventory policy (CG-V05): public/ contains no
          archives (.zip/.tar/.gz/.tgz/.7z/.rar), no internal files
          (README*, LEDGER*, *.py, *.md), and no symlink escaping the
          tree
-  SIM-01 simulation disclosure (Round 3): the interactive flow pages
-         public/shop/index.html and public/donate/index.html, when
-         present, must carry the explicit simulation marker
-         "SIMULATED" (their checkout/donation flows must disclose,
-         in the page itself, that completion is simulated)
+  PAY-02 manual-fulfillment disclosure (v4, replaces SIM-01;
+         decisions 1, 7, 8): the flow pages public/shop/index.html
+         and public/donate/index.html, when present, must each link
+         the approved Cash App destination and disclose, in the page
+         itself: "not a payment" (opening Cash App is not a
+         payment), "manual" fulfillment, "No timeframe is promised",
+         and Discord support
   SIM-02 no auto-redirect mechanisms (Round 3, Option C sharing
          rule): no <meta http-equiv="refresh"> and no
          location.replace( anywhere in public/ — navigation is only
          ever a user-activated link or button
+  TAX-01 no tax line (v4; decision 8): no tax amount, tax percentage
+         or tax line in any public page's totals or prices
+  BNC-01 BNC removed (v4; decision 10): the visible content of
+         public/donate/index.html (scripts/styles stripped) contains
+         no "BNC"
+  DON-01 approved purpose sentence (v4; decision 9): the donations
+         page carries the exact sentence "Donations help cover the
+         costs of running GEAEXSMP."
+  YT-01  no YouTube (v4; decision 11): no "youtube" anywhere in
+         public/ (case-insensitive)
+  HUB-01 no private server addressing (v4; decision 11): no
+         hub.geaexsmp.net, no play.geaexsmp.net with a port, and no
+         raw IPv4:port anywhere in public/
+  LNK-01 LinkShare removed (v4; decision 5): the storage key
+         "geaexsmp-linkshare" and the link-library code markers
+         appear nowhere in public/, and "LinkShare" appears in no
+         public HTML page except the /app/ discontinued notice
+  LNK-02 approved community links (v4; decisions 6 + 11): when the
+         tree is the unified site (public/shop/index.html present),
+         public/index.html links the owner-approved community and
+         official destinations (Facebook group + Page, the three
+         voting pages, rules, Terms/Privacy, Discord, live shop,
+         live map, live status)
   ART-01 artwork inventory (Artwork round, v3.1 — an addition, no
          earlier check changed): every image file in public/ must be
          one of the harvested brand assets with recorded provenance
@@ -340,17 +391,31 @@ def main(root):
         f"price violations: {sorted(set(prc_hits))}" if prc_hits else
         "product prices bound to catalogue; donation denominations separate")
 
-    # ---------- PV-01 / PV-02 / PV-03 ----------
-    pv1 = [f for f, t in pub_texts.items() if "cash.app" in t.lower()]
-    add("PASS" if not pv1 else "FAIL", "PV-01",
-        f"cash.app present in {pv1}" if pv1 else "no cash.app in public/")
+    # ---------- PAY-01 / PV-02 / PV-03 ----------
+    pay1_hits = []
+    for f, t in pub_texts.items():
+        for m in re.finditer(r"cash\.app[^\s\"'<>]*", t, re.I):
+            token = m.group(0).rstrip(",.;:)")
+            if not re.fullmatch(r"cash\.app/\$iiGeaex/?", token, re.I):
+                pay1_hits.append(f"{f}: unapproved cash.app reference {m.group(0)!r}")
+        for svc in ("paypal.com", "paypal.me", "venmo.com", "ko-fi.com",
+                    "patreon.com"):
+            if svc in t.lower():
+                pay1_hits.append(f"{f}: unapproved payment service {svc}")
+    add("PASS" if not pay1_hits else "FAIL", "PAY-01",
+        f"payment destination violations: {pay1_hits}" if pay1_hits else
+        "only payment destination in public/ is https://cash.app/$iiGeaex")
     pv2 = [f for f, t in pub_texts.items() if "lifesteal online" in t.lower()]
     add("PASS" if not pv2 else "FAIL", "PV-02",
         f"'lifesteal online' (any case) present in {pv2}" if pv2 else "no 'lifesteal online' in public/")
-    pv3 = [f for f, t in pub_texts.items()
-           if f.endswith(".html") and not ("DEVELOPMENT PREVIEW" in t and "PAYMENTS DISABLED" in t)]
-    add("PASS" if not pv3 else "FAIL", "PV-03",
-        f"preview marker missing on {pv3}" if pv3 else "preview marker on every public page")
+    pv3_missing = [f for f, t in pub_texts.items()
+                   if f.endswith(".html") and "DEVELOPMENT PREVIEW" not in t]
+    pv3_stale = [f for f, t in pub_texts.items() if "PAYMENTS DISABLED" in t]
+    pv3_problems = ([f"{f}: DEVELOPMENT PREVIEW missing" for f in pv3_missing] +
+                    [f"{f}: stale PAYMENTS DISABLED claim" for f in pv3_stale])
+    add("PASS" if not pv3_problems else "FAIL", "PV-03",
+        f"preview marker problems: {pv3_problems}" if pv3_problems else
+        "DEVELOPMENT PREVIEW on every public page; no PAYMENTS DISABLED claim")
 
     # ---------- INV-01 (CG-V05 inventory) ----------
     inv_hits = []
@@ -372,15 +437,25 @@ def main(root):
         f"inventory violations: {inv_hits}" if inv_hits else
         "public/ holds only publication assets")
 
-    # ---------- SIM-01 / SIM-02 (Round 3) ----------
-    sim1_missing = []
+    # ---------- PAY-02 (v4, replaces SIM-01) / SIM-02 ----------
+    pay2_missing = []
     for rel in (os.path.join(pub, "shop", "index.html"),
                 os.path.join(pub, "donate", "index.html")):
-        if rel in pub_texts and "SIMULATED" not in pub_texts[rel]:
-            sim1_missing.append(rel)
-    add("PASS" if not sim1_missing else "FAIL", "SIM-01",
-        f"simulation marker missing on {sim1_missing}" if sim1_missing
-        else "flow pages (shop/donate) carry the SIMULATED disclosure")
+        if rel in pub_texts:
+            t = pub_texts[rel]
+            low = t.lower()
+            if "https://cash.app/$iiGeaex" not in t:
+                pay2_missing.append(f"{rel}: approved Cash App link missing")
+            for marker, label in (
+                    ("not a payment", "'not a payment' disclosure"),
+                    ("manual", "manual fulfillment disclosure"),
+                    ("no timeframe is promised", "no-timeframe disclosure"),
+                    ("discord", "Discord support reference")):
+                if marker not in low:
+                    pay2_missing.append(f"{rel}: {label} missing")
+    add("PASS" if not pay2_missing else "FAIL", "PAY-02",
+        f"manual-fulfillment disclosure problems: {pay2_missing}" if pay2_missing
+        else "flow pages link $iiGeaex and disclose manual fulfillment, no timeframe, Discord support")
     sim2_hits = []
     for f, t in pub_texts.items():
         if re.search(r"<meta[^>]+http-equiv\s*=\s*[\"']?refresh", t, re.I):
@@ -423,6 +498,95 @@ def main(root):
     add("PASS" if not art_hits else "FAIL", "ART-01",
         f"artwork violations: {art_hits}" if art_hits else
         "public/ images limited to the approved harvested artwork; all image refs resolve")
+
+    # ---------- TAX-01 (v4, decision 8) ----------
+    tax_hits = []
+    for f, t in pub_texts.items():
+        if not f.endswith(".html"):
+            continue
+        visible = strip_tags(t)
+        if re.search(r"(?i)\btax\b[^<>\n]{0,30}\$\s?\d", visible) or \
+           re.search(r"(?i)\$\s?\d[\d.]*[^<>\n]{0,30}\btax\b", visible) or \
+           re.search(r"(?i)\btax\b[^<>\n]{0,30}\d+(\.\d+)?\s?%", visible):
+            tax_hits.append(f"{f}: tax amount/rate present")
+    add("PASS" if not tax_hits else "FAIL", "TAX-01",
+        f"tax line violations: {tax_hits}" if tax_hits else
+        "no tax amount or rate in public/")
+
+    # ---------- BNC-01 / DON-01 (v4, decisions 10 + 9) ----------
+    donate_rel = os.path.join(pub, "donate", "index.html")
+    if donate_rel in pub_texts:
+        donate_visible = strip_tags(pub_texts[donate_rel])
+        add("FAIL" if re.search(r"bnc", donate_visible, re.I) else "PASS",
+            "BNC-01",
+            "BNC still present in visible donations content"
+            if re.search(r"bnc", donate_visible, re.I) else
+            "no BNC in visible donations content")
+        purpose = "Donations help cover the costs of running GEAEXSMP."
+        add("PASS" if purpose in donate_visible else "FAIL", "DON-01",
+            "approved donations purpose sentence present"
+            if purpose in donate_visible else
+            "approved donations purpose sentence MISSING")
+    else:
+        add("PASS", "BNC-01", "no donations page in this tree (check scoped to it)")
+        add("PASS", "DON-01", "no donations page in this tree (check scoped to it)")
+
+    # ---------- YT-01 / HUB-01 (v4, decision 11) ----------
+    yt_hits = [f for f, t in pub_texts.items() if "youtube" in t.lower()]
+    add("PASS" if not yt_hits else "FAIL", "YT-01",
+        f"YouTube references in {yt_hits}" if yt_hits else "no YouTube in public/")
+    hub_hits = []
+    for f, t in pub_texts.items():
+        if "hub.geaexsmp.net" in t.lower():
+            hub_hits.append(f"{f}: Hub address present")
+        if re.search(r"play\.geaexsmp\.net\s*:\s*\d", t, re.I):
+            hub_hits.append(f"{f}: server address with port")
+        if re.search(r"\b\d{1,3}(\.\d{1,3}){3}\s*:\s*\d{2,5}\b", t):
+            hub_hits.append(f"{f}: raw IPv4:port present")
+    add("PASS" if not hub_hits else "FAIL", "HUB-01",
+        f"private addressing violations: {hub_hits}" if hub_hits else
+        "no Hub address, no server port, no raw IP:port in public/")
+
+    # ---------- LNK-01 (v4, decision 5) ----------
+    lnk1_hits = []
+    for f, t in pub_texts.items():
+        if "geaexsmp-linkshare" in t:
+            lnk1_hits.append(f"{f}: LinkShare storage key present")
+        if "saved-link" in t:
+            lnk1_hits.append(f"{f}: link-library code marker present")
+        if f.endswith(".html") and "LinkShare" in t and \
+           f != os.path.join(pub, "app", "index.html"):
+            lnk1_hits.append(f"{f}: LinkShare reference outside the discontinued notice")
+    app_rel = os.path.join(pub, "app", "index.html")
+    if app_rel in pub_texts and "localStorage" in pub_texts[app_rel]:
+        lnk1_hits.append(f"{app_rel}: discontinued page still uses localStorage")
+    add("PASS" if not lnk1_hits else "FAIL", "LNK-01",
+        f"LinkShare removal violations: {lnk1_hits}" if lnk1_hits else
+        "LinkShare code/storage removed; named only in the /app/ discontinued notice")
+
+    # ---------- LNK-02 (v4, decisions 6 + 11) ----------
+    shop_rel = os.path.join(pub, "shop", "index.html")
+    if shop_rel in pub_texts and os.path.join(pub, "index.html") in pub_texts:
+        home = pub_texts[os.path.join(pub, "index.html")]
+        required_links = [
+            "https://facebook.com/groups/1826339348418647/",
+            "https://facebook.com/profile.php?id=1428018050398989",
+            "https://minecraftservers.org/vote/696685",
+            "https://minecraft-server-list.com/server/525280/",
+            "https://www.minerank.com/geaexsmp/vote",
+            "https://rules.geaexsmp.net/",
+            "https://geaexsmp.net/legal",
+            "https://discord.gg/CfHrTwzwsQ",
+            "https://shop.geaexsmp.net/",
+            "https://map.geaexsmp.net/",
+            "https://status.geaexsmp.net/",
+        ]
+        missing = [u for u in required_links if u not in home]
+        add("PASS" if not missing else "FAIL", "LNK-02",
+            f"approved links missing from home page: {missing}" if missing else
+            "home page carries all owner-approved community/official links")
+    else:
+        add("PASS", "LNK-02", "not the unified site tree (check scoped to it)")
 
     failed = False
     for status, cid, detail in results:
