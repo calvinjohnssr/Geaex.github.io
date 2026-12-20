@@ -25,6 +25,17 @@
   --color-danger: #ff465a;
   --color-danger-text: #ff7c89;
 
+  /* Brand violet — sampled 2026-12-20 from Austin's own artwork
+     (logo, channel banner, Discord server icon — all harvested from
+     his public profiles; see round3/ARTWORK-REPORT.md). His brand art
+     is consistently violet: deep violet #201030 family, vivid violet
+     #7c3aed, bright violet #a040f0. The neon green above stays the UI
+     accent (it comes from his live pages' own CSS); violet is used
+     only to frame/present his artwork, never for body text. */
+  --color-brand: #7c3aed;
+  --color-brand-bright: #a040f0;
+  --color-brand-deep: #201030;
+
   /* Typography — Inter is loaded via a Google Fonts stylesheet link
      (weights 400–900, display=swap) with a full system fallback stack.
      Only weights in the loaded range are used anywhere (ERR-10 fix:
@@ -945,4 +956,305 @@ select:focus {
   border-color: var(--color-accent);
   color: var(--color-accent);
   background: rgba(53, 255, 114, 0.08);
+}
+
+/* ---------- Round 3: working preview flows (cart / donate / app) ----------
+   Added in Round 3 for the interactive preview: shop cart, simulated
+   checkout review + confirmation, donation flow, and the local
+   LinkShare library. Same tokens, same primitives; nothing here styles
+   a real payment action — the confirmation state is a simulation
+   state, styled as a notice, never as a payment success claim. */
+
+[hidden] {
+  display: none !important;
+}
+
+input[type="url"],
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 15px 16px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  outline: none;
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  font-family: inherit;
+  transition: border-color var(--transition-med), box-shadow var(--transition-med);
+}
+
+input[type="url"]:focus,
+select:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(53, 255, 114, 0.08);
+}
+
+/* Donation amount selection (Round 3: buttons enabled for the flow) */
+.donation-button.selected {
+  border-color: var(--color-accent);
+  background: rgba(53, 255, 114, 0.12);
+  color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(53, 255, 114, 0.08);
+}
+
+/* Cart */
+.cart-list {
+  list-style: none;
+}
+
+.cart-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid #202c34;
+}
+
+.cart-row:last-child {
+  border-bottom: none;
+}
+
+.cart-name {
+  flex: 1 1 140px;
+  font-weight: var(--weight-bold);
+}
+
+.cart-line-price {
+  min-width: 84px;
+  text-align: right;
+  color: var(--color-accent);
+  font-weight: var(--weight-extrabold);
+}
+
+.qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.qty-btn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+
+.qty-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.qty-value {
+  min-width: 28px;
+  text-align: center;
+  font-weight: var(--weight-bold);
+}
+
+.btn-remove {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 70, 90, 0.3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 70, 90, 0.07);
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid #202c34;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+}
+
+.cart-total-row .cart-total {
+  color: var(--color-accent);
+}
+
+.cart-empty {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* Flow steps: review + simulated confirmation */
+.flow-panel {
+  margin-top: 25px;
+  padding: 17px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: rgba(53, 255, 114, 0.035);
+}
+
+.flow-panel h3 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-black);
+  margin-bottom: var(--space-3);
+}
+
+.flow-panel p {
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  margin-bottom: var(--space-3);
+}
+
+.sim-note {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  word-break: break-word;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.flow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* LinkShare local library */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.filter-row > * {
+  flex: 1 1 180px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+  color: var(--color-text-soft);
+  font-size: 0.92rem;
+}
+
+.check-row input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-accent-strong);
+}
+
+.saved-link {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid #202c34;
+}
+
+.saved-link:last-child {
+  border-bottom: none;
+}
+
+.saved-link-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.saved-link-title {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-base);
+}
+
+.saved-link-host {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  word-break: break-all;
+}
+
+.saved-link-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.saved-link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.btn-small {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.btn-small:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn-small[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: rgba(53, 255, 114, 0.08);
+}
+
+/* ---------- Artwork round: Austin's real brand artwork ----------
+   Added Dec 20, 2026. His logo (circular GEAEX SMP emblem), channel
+   banner, and Discord server key-art, harvested from his public
+   profiles (provenance: round3/ARTWORK-REPORT.md). Violet framing
+   uses the --color-brand tokens sampled from the artwork itself. */
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--color-brand);
+  object-fit: cover;
+  flex: none;
+}
+
+.hero-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-brand);
+  box-shadow: 0 0 32px rgba(124, 58, 237, 0.25);
+  margin-bottom: var(--space-6);
+}
+
+.server-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-brand);
+  margin-bottom: var(--space-5);
 }

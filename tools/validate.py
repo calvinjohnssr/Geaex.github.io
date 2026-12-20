@@ -63,6 +63,14 @@ Checks:
          rule): no <meta http-equiv="refresh"> and no
          location.replace( anywhere in public/ — navigation is only
          ever a user-activated link or button
+  ART-01 artwork inventory (Artwork round, v3.1 — an addition, no
+         earlier check changed): every image file in public/ must be
+         one of the harvested brand assets with recorded provenance
+         (assets/img/logo.jpg, assets/img/banner.jpg,
+         assets/img/server-art.jpg, assets/img/favicon.png — see
+         round3/ARTWORK-REPORT.md), and every local <img src> /
+         favicon <link rel="icon"> reference in a public page must
+         resolve to a file inside the tree
 """
 import os, re, sys
 
@@ -382,6 +390,39 @@ def main(root):
     add("PASS" if not sim2_hits else "FAIL", "SIM-02",
         f"auto-redirect mechanisms: {sim2_hits}" if sim2_hits else
         "no meta refresh / location.replace in public/")
+
+    # ---------- ART-01 (Artwork round, v3.1) ----------
+    APPROVED_ARTWORK = {"assets/img/logo.jpg", "assets/img/banner.jpg",
+                        "assets/img/server-art.jpg", "assets/img/favicon.png"}
+    IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico")
+    art_hits = []
+    pub_abs = os.path.join(root, "public")
+    for base, _dirs, names in os.walk(pub_abs):
+        for n in names:
+            if n.lower().endswith(IMAGE_EXTS):
+                rel = os.path.relpath(os.path.join(base, n), pub_abs).replace(os.sep, "/")
+                if rel not in APPROVED_ARTWORK:
+                    art_hits.append(f"{rel}: image not in approved artwork inventory")
+    for f, t in pub_texts.items():
+        if not f.endswith(".html"):
+            continue
+        refs = re.findall(r"<img[^>]+src\s*=\s*[\"']([^\"']+)[\"']", t, re.I)
+        refs += re.findall(r"<link[^>]+rel\s*=\s*[\"']icon[\"'][^>]+href\s*=\s*[\"']([^\"']+)[\"']", t, re.I)
+        for ref in refs:
+            if ref.startswith(("http://", "https://", "data:", "//")):
+                continue
+            if ref.startswith("/Geaex.github.io/"):
+                target = os.path.join(pub_abs, ref[len("/Geaex.github.io/"):])
+            elif ref.startswith("/"):
+                art_hits.append(f"{f}: root-absolute image ref {ref!r} not mappable to tree")
+                continue
+            else:
+                target = os.path.normpath(os.path.join(root, os.path.dirname(f), ref))
+            if not os.path.isfile(target):
+                art_hits.append(f"{f}: image ref {ref!r} does not resolve inside the tree")
+    add("PASS" if not art_hits else "FAIL", "ART-01",
+        f"artwork violations: {art_hits}" if art_hits else
+        "public/ images limited to the approved harvested artwork; all image refs resolve")
 
     failed = False
     for status, cid, detail in results:
