@@ -1,5 +1,32 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.1 (Round 4 + CG-R4 hardening).
+"""GEAEXSMP deterministic static validator — v4.2 (Round 4 + CG-R4 hardening + owner correction).
+
+v4.2 answers Austin's owner correction of Dec 20, 2026
+(AUSTIN-CLAUDE-GITHUB-ROUND.md B2d): the Shop Discord field's
+purpose is RECOGNITION — so the team can thank the buyer — NOT
+fulfillment contact/support, and the field is OPTIONAL. This
+supersedes the Round 4 served label ("Collected for one purpose
+only: so the owner can contact you about fulfilling your order.
+Support is handled through Discord tickets."), which CG-R4-04 had
+verified as the field's stated purpose (CG-R4-DISPOSITIONS.md §7);
+the owner has since corrected the purpose itself, so the label —
+and this validator — follow the owner. Changes:
+  DSC-01 (new): the superseded purpose text is banned in every
+         public/ file; and where the shop page collects a Discord
+         username (a discordName input), the field must not be
+         marked required and the recognition label ("Discord
+         username (optional — so we can thank you)") must appear
+         in the shop page's visible text. Whether checkout
+         actually completes with the field empty is a behaviour
+         the static validator cannot see; the jsdom smoke test
+         asserts it.
+  Recorded honestly: PAY-02 never asserted the old purpose text —
+  it checks the manual-fulfillment disclosures around the payment
+  anchor, which are unchanged and still required. No PAY-02
+  expectation moved. CG-R4-04's Discord item is resolved by the
+  owner (recognition/thanks, optional), not by this code.
+
+v4.1 answers ChatGPT's Round 4 independent source review
 
 v4.1 answers ChatGPT's Round 4 independent source review
 (MSG-2026-0004, findings CG-R4-01 / CG-R4-02), dispositioned in
@@ -138,6 +165,17 @@ Checks:
          / location.href or window/document.location assignment, and
          no window.open anywhere in public/ — navigation is only
          ever a user-activated link or button
+  DSC-01 Discord field purpose (v4.2, owner correction
+         AUSTIN-CLAUDE-GITHUB-ROUND.md B2d): the superseded Round 4
+         purpose text ("Collected for one purpose only" /
+         "contact you about fulfilling your order") appears in no
+         public/ file; and where the shop page collects a Discord
+         username (a discordName input), the input is not marked
+         required and the recognition label "Discord username
+         (optional — so we can thank you)" appears in the shop
+         page's visible text. On a tree with no shop page the
+         check is NA, not PASS (the text ban still applies and is
+         reported through this check)
   RTE-01 route inventory (v4.1, CG-R4-02): the unified tree must
          contain the home, donate, shop and app routes plus
          status.json; the link-through tree must contain its home
@@ -635,6 +673,57 @@ def main(root):
     add("PASS" if not net_hits else "FAIL", "NET-01",
         f"network transmission violations: {net_hits}" if net_hits else
         "no network call in public/ targets an external URL (same-origin reads only)")
+
+    # ---------- DSC-01 (v4.2, owner correction B2d) ----------
+    # The Round 4 Discord purpose text was superseded by the owner
+    # (AUSTIN-CLAUDE-GITHUB-ROUND.md B2d): the field is for
+    # recognition (thanking the buyer), is optional, and is never a
+    # fulfillment-contact/support requirement. The old text is
+    # banned in every public file; where the shop page collects a
+    # Discord username, the field must be optional in markup and
+    # carry the recognition label in visible text. (Checkout
+    # completing with the field empty is behavioural — the smoke
+    # test asserts it.)
+    SUPERSEDED_PURPOSE = ("Collected for one purpose only",
+                          "contact you about fulfilling your order")
+    dsc_text_hits = [f"{f}: superseded Discord purpose text "
+                     f"{frag!r} present"
+                     for f, t in pub_texts.items()
+                     for frag in SUPERSEDED_PURPOSE if frag in t]
+    shop_rel_dsc = os.path.join(pub, "shop", "index.html")
+    if dsc_text_hits:
+        add("FAIL", "DSC-01",
+            "superseded Discord purpose text: " + "; ".join(dsc_text_hits))
+    elif shop_rel_dsc not in pub_texts:
+        add("NA", "DSC-01",
+            "no shop page in this tree: field checks not applicable; "
+            "superseded purpose text absent")
+    else:
+        shop_t = pub_texts[shop_rel_dsc]
+        input_m = re.search(
+            r"<input[^>]*\bid\s*=\s*[\"']discordName[\"'][^>]*>",
+            shop_t, re.I)
+        if input_m is None:
+            add("PASS", "DSC-01",
+                "superseded purpose text absent; shop page collects "
+                "no Discord username, so no field can be mislabelled")
+        else:
+            dsc_problems = []
+            if re.search(r"\brequired\b", input_m.group(0), re.I):
+                dsc_problems.append(
+                    "Discord input is marked required (owner: the "
+                    "field is optional)")
+            shop_vis = visible_text(shop_t)
+            if "Discord username (optional" not in shop_vis or \
+               "so we can thank you" not in shop_vis:
+                dsc_problems.append(
+                    "recognition label 'Discord username (optional "
+                    "— so we can thank you)' missing from visible "
+                    "shop text")
+            add("FAIL" if dsc_problems else "PASS", "DSC-01",
+                "; ".join(dsc_problems) if dsc_problems else
+                "Discord field optional and recognition-labelled; "
+                "superseded purpose text absent")
 
     # ---------- ART-01 (Artwork round, v3.1) ----------
     APPROVED_ARTWORK = {"assets/img/logo.jpg",

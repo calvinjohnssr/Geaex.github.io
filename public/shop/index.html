@@ -108,6 +108,15 @@
           benefit list.
         </p>
 
+        <p class="small-print">
+          One of each rank per order. If you already own a rank,
+          don&rsquo;t buy it again for yourself &mdash; repeat
+          self-purchases can&rsquo;t be fulfilled. Buying for a
+          friend? Use their exact in-game name at checkout &mdash;
+          gifting support is coming; for now, the name on the order
+          is who receives it.
+        </p>
+
       </div>
 
 
@@ -196,21 +205,20 @@
         <div class="section">
 
           <div class="section-title">
-            Discord Username
+            Discord Username (optional)
           </div>
 
           <input
             id="discordName"
             type="text"
             maxlength="50"
-            placeholder="Enter your Discord username"
+            placeholder="Optional — your Discord username"
             autocomplete="off"
           >
 
           <p class="small-print">
-            Collected for one purpose only: so the owner can contact
-            you about fulfilling your order. Support is handled
-            through Discord tickets.
+            Discord username (optional &mdash; so we can thank you).
+            Leave it blank if you prefer; checkout works either way.
           </p>
 
         </div>
@@ -264,6 +272,13 @@
           Discord tickets in the
           <a href="https://discord.gg/CfHrTwzwsQ">GEAEXSMP
           Discord</a>. There is no automated payment verification.
+        </p>
+
+        <p>
+          One of each rank per order: if you already own a rank in
+          this order, don&rsquo;t buy it again for yourself &mdash;
+          repeat self-purchases can&rsquo;t be fulfilled. The
+          in-game name on this order is who receives the rank.
         </p>
 
         <div class="flow-actions">
@@ -337,6 +352,15 @@
      * is manual and no timeframe is promised. This script never
      * represents automated payment verification, because none
      * exists.
+     *
+     * Owner corrections (Austin, Dec 20, 2026;
+     * AUSTIN-CLAUDE-GITHUB-ROUND.md B2a/B2b/B2d): the Discord
+     * field is optional and for recognition (thanking the buyer)
+     * only — never a fulfillment-contact or support requirement;
+     * each rank is capped at one per order because repeat
+     * self-purchases of an owned rank are blocked; and the whole
+     * order is one combined payment with one note, as the owner
+     * approved.
      */
 
     const CATALOGUE = {
@@ -442,6 +466,11 @@
         plus.className = "qty-btn";
         plus.textContent = "+";
         plus.setAttribute("aria-label", "Add one " + name);
+        if (qty >= MAX_PER_RANK) {
+          plus.disabled = true;
+          plus.setAttribute("aria-label",
+            "Only one " + name + " per order");
+        }
         plus.addEventListener("click", () => changeQty(name, 1));
 
         controls.append(minus, value, plus);
@@ -478,10 +507,30 @@
     nameInput.addEventListener("input", invalidateReview);
     discordInput.addEventListener("input", invalidateReview);
 
+    // Owner decision (Austin, Dec 20, 2026; AUSTIN-CLAUDE-GITHUB-
+    // ROUND.md B2a): buying the same rank twice for yourself is
+    // blocked — a rank you already own can't be fulfilled again.
+    // A static page cannot check in-game ownership, so the cart
+    // caps every rank at one per order and the rule is stated in
+    // the page copy; the binding enforcement is the owner's
+    // duplicate check at manual fulfillment (reconciliation
+    // procedure). Gifting will be allowed later — the owner calls
+    // it work in progress, not live — so for now the in-game name
+    // on the order is who receives the rank.
+    const MAX_PER_RANK = 1;
+
     function changeQty(name, delta) {
       const qty = (cart.get(name) || 0) + delta;
       if (qty <= 0) {
         cart.delete(name);
+      } else if (qty > MAX_PER_RANK) {
+        cart.set(name, MAX_PER_RANK);
+        showError(
+          name + " is already in your cart — one of each rank " +
+          "per order, and repeat self-purchases can't be " +
+          "fulfilled. Buying for a friend? Check out with their " +
+          "exact in-game name instead."
+        );
       } else {
         cart.set(name, qty);
       }
@@ -531,16 +580,19 @@
           return;
         }
 
+        // Owner correction (Austin, Dec 20, 2026; AUSTIN-CLAUDE-
+        // GITHUB-ROUND.md B2d): the Discord field is OPTIONAL and
+        // exists only so the team can thank the buyer — it is not
+        // a fulfillment-contact or support requirement, and
+        // checkout completes with the field empty. A value, when
+        // given, is still checked for note-corrupting characters.
         const discord = discordInput.value.trim();
-        if (!discord) {
-          showError("Enter your Discord username.");
-          return;
-        }
-
-        const discordProblem = validateField(discord, "Your Discord username");
-        if (discordProblem) {
-          showError(discordProblem);
-          return;
+        if (discord) {
+          const discordProblem = validateField(discord, "Your Discord username");
+          if (discordProblem) {
+            showError(discordProblem);
+            return;
+          }
         }
 
         if (buildNotes(name).some((line) => line.length > 200)) {
@@ -556,8 +608,11 @@
         }
 
         reviewSummary.textContent =
-          "For " + name + " (Discord: " + discord + "): " +
-          items.join(", ") + " — total " + money(cartTotalCents()) + ".";
+          "For " + name +
+          (discord ? " (Discord: " + discord + ")" : "") + ": " +
+          items.join(", ") + " — total " + money(cartTotalCents()) + ". " +
+          "One payment, one note: send the total once, with the " +
+          "note below.";
 
         notePreview.textContent = buildNotes(name).join("\n");
 
