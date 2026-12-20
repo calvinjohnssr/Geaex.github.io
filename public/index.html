@@ -500,6 +500,10 @@
 
 <body>
 
+  <div class="preview-banner" style="background:#06090d;color:#35ff72;border-bottom:2px solid #35ff72;text-align:center;padding:14px 10px;font-weight:700;letter-spacing:1px;font-size:15px;">
+    DEVELOPMENT PREVIEW \u2014 PAYMENTS DISABLED
+  </div>
+
   <header>
 
     <div class="logo">
@@ -508,7 +512,7 @@
 
     <div class="server-status">
       <span class="status-dot"></span>
-      Lifesteal Online
+      SERVER STATUS NOT VERIFIED
     </div>
 
   </header>
@@ -619,70 +623,70 @@
         <div class="donation-grid">
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="5"
           >
             $5
           </button>
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="10"
           >
             $10
           </button>
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="15"
           >
             $15
           </button>
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="20"
           >
             $20
           </button>
 
           <button
-            class="donation-button featured"
+            class="donation-button featured" disabled
             data-amount="25"
           >
             $25
           </button>
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="30"
           >
             $30
           </button>
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="40"
           >
             $40
           </button>
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="50"
           >
             $50
           </button>
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="75"
           >
             $75
           </button>
 
           <button
-            class="donation-button"
+            class="donation-button" disabled
             data-amount="100"
           >
             $100
@@ -725,8 +729,8 @@
         Enter your exact Minecraft username, select whether
         you're from BNC, then choose your donation amount.
 
-        Your donation note will automatically be copied to
-        your clipboard before Cash App opens.
+        Payments are disabled in this development preview,
+        so no donation can be sent from this page yet.
 
       </div>
 
@@ -924,117 +928,14 @@
 
 
     /*
-     * Donation buttons.
+     * Donation buttons — DEVELOPMENT PREVIEW.
+     *
+     * Payments are disabled in this preview (CG-R1-03): the buttons are
+     * disabled in the markup and no click handler is registered. The
+     * original Cash App navigation is removed; it remains preserved in
+     * Git history (pre-preview commits). Payment activation requires
+     * Austin's documented authorization.
      */
-
-    document
-      .querySelectorAll(".donation-button")
-      .forEach(button => {
-
-        button.addEventListener(
-          "click",
-          () => {
-
-            const minecraft =
-              minecraftInput.value.trim();
-
-            const discord =
-              discordInput.value.trim();
-
-            const amount =
-              button.dataset.amount;
-
-
-            /*
-             * Require Minecraft username.
-             */
-
-            if (!minecraft) {
-
-              showError(
-                "Please enter your exact Minecraft username first."
-              );
-
-              minecraftInput.focus();
-
-              return;
-            }
-
-
-            /*
-             * Require Discord if BNC is selected.
-             */
-
-            if (
-              bncToggle.checked &&
-              !discord
-            ) {
-
-              showError(
-                "Please enter your Discord username."
-              );
-
-              discordInput.focus();
-
-              return;
-            }
-
-
-            /*
-             * Build donation note.
-             */
-
-            const note =
-              getDonationNote();
-
-
-            /*
-             * Copy note to clipboard.
-             *
-             * Cash App may not automatically
-             * fill the note, so this makes it
-             * easy for the donor to paste it.
-             */
-
-            if (
-              navigator.clipboard &&
-              window.isSecureContext
-            ) {
-
-              navigator.clipboard
-                .writeText(note)
-                .catch(() => {});
-
-            }
-
-
-            /*
-             * IMPORTANT:
-             *
-             * Your Cash App username is:
-             * $iiGeaex
-             *
-             * The selected amount is added
-             * to the Cash App URL.
-             */
-
-            const cashAppUrl =
-              "https://cash.app/$iiGeaex/" +
-              amount;
-
-
-            /*
-             * Send the donor directly
-             * to Cash App.
-             */
-
-            window.location.href =
-              cashAppUrl;
-
-          }
-        );
-
-      });
 
 
     /*
