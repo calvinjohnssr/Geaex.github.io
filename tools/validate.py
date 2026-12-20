@@ -66,9 +66,9 @@ Checks:
   ART-01 artwork inventory (Artwork round, v3.1 — an addition, no
          earlier check changed): every image file in public/ must be
          one of the harvested brand assets with recorded provenance
-         (assets/img/logo.jpg, assets/img/banner.jpg,
-         assets/img/server-art.jpg, assets/img/favicon.png — see
-         round3/ARTWORK-REPORT.md), and every local <img src> /
+         (assets/img/logo.jpg, assets/img/server-art.jpg,
+         assets/img/favicon.png — see round3/ARTWORK-REPORT.md),
+         and every local <img src> /
          favicon <link rel="icon"> reference in a public page must
          resolve to a file inside the tree
 """
@@ -392,7 +392,7 @@ def main(root):
         "no meta refresh / location.replace in public/")
 
     # ---------- ART-01 (Artwork round, v3.1) ----------
-    APPROVED_ARTWORK = {"assets/img/logo.jpg", "assets/img/banner.jpg",
+    APPROVED_ARTWORK = {"assets/img/logo.jpg",
                         "assets/img/server-art.jpg", "assets/img/favicon.png"}
     IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico")
     art_hits = []

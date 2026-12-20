@@ -26,12 +26,12 @@
   --color-danger-text: #ff7c89;
 
   /* Brand violet — sampled 2026-12-20 from Austin's own artwork
-     (logo, channel banner, Discord server icon — all harvested from
-     his public profiles; see round3/ARTWORK-REPORT.md). His brand art
-     is consistently violet: deep violet #201030 family, vivid violet
-     #7c3aed, bright violet #a040f0. The neon green above stays the UI
-     accent (it comes from his live pages' own CSS); violet is used
-     only to frame/present his artwork, never for body text. */
+     (his Facebook Page logo and Discord server icon; see
+     round3/ARTWORK-REPORT.md). His brand art is consistently violet:
+     deep violet #201030 family, vivid violet #7c3aed, bright violet
+     #a040f0. The neon green above stays the UI accent (it comes from
+     his live pages' own CSS); violet is used only to frame/present
+     his artwork, never for body text. */
   --color-brand: #7c3aed;
   --color-brand-bright: #a040f0;
   --color-brand-deep: #201030;
@@ -1220,9 +1220,9 @@ select:focus {
 }
 
 /* ---------- Artwork round: Austin's real brand artwork ----------
-   Added Dec 20, 2026. His logo (circular GEAEX SMP emblem), channel
-   banner, and Discord server key-art, harvested from his public
-   profiles (provenance: round3/ARTWORK-REPORT.md). Violet framing
+   Added Dec 20, 2026. His logo (circular GEAEX SMP emblem, from his
+   Facebook Page picture) and Discord server key-art, harvested from
+   his public profiles (provenance: round3/ARTWORK-REPORT.md). Violet framing
    uses the --color-brand tokens sampled from the artwork itself. */
 
 .logo {
@@ -1240,14 +1240,14 @@ select:focus {
   flex: none;
 }
 
-.hero-banner {
+.hero-art {
   display: block;
-  width: 100%;
+  width: min(420px, 100%);
   height: auto;
+  margin: 0 auto var(--space-6);
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-brand);
   box-shadow: 0 0 32px rgba(124, 58, 237, 0.25);
-  margin-bottom: var(--space-6);
 }
 
 .server-art {
