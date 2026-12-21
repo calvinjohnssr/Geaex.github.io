@@ -25,6 +25,18 @@
      * field is REMOVED (FIX-PACK (c) Option 1): this page collects
      * no Discord username; a buyer who wants a thank-you opens a
      * Discord ticket after paying and gives their username there.
+     *
+     * Payment-friction fixes (Calvin's order, Dec 20, 2026 —
+     * "fix the problems so anyone can pay easily"): at review,
+     * the pay button's link gains the frozen total as its amount
+     * segment, so Cash App opens with the exact amount already
+     * filled in (the payer can still change it there; a link
+     * cannot carry the note, so the copy step stays). The same
+     * link is rendered as a QR code for desktop buyers paying by
+     * phone. The static href in the page remains the bare
+     * approved destination — the amount is appended by this
+     * script, at review, from the frozen cart total only, and
+     * any edit that invalidates the review resets it.
      */
 
     const CATALOGUE = {
@@ -50,6 +62,11 @@
     const payOrderCodeValue =
       document.getElementById("payOrderCodeValue");
     const copyResult = document.getElementById("copyResult");
+    const payButton = document.getElementById("payButton");
+    const payQr = document.getElementById("payQr");
+    const payQrAmount = document.getElementById("payQrAmount");
+    const payQrDone = document.getElementById("payQrDone");
+    const copyResultPay = document.getElementById("copyResultPay");
 
     // D9 order code (Austin decisions batch 2, FIX-PACK (d)
     // Variant A): "GX-" + 6 characters from a 31-character
@@ -80,6 +97,110 @@
 
     function money(cents) {
       return "$" + (cents / 100).toFixed(2);
+    }
+
+    // The approved payment destination, as a single literal.
+    // The amount segment is appended to it at runtime, never
+    // written out in this file, so the only destination this
+    // script can produce is the owner's cashtag with an amount.
+    const CASH_APP_BASE = "https://cash.app/$iiGeaex";
+
+    // Amount segment for the payment link: whole dollars stay
+    // whole ("25"), anything else carries its cents ("24.99").
+    function cashAmount(cents) {
+      return cents % 100 === 0
+        ? String(cents / 100)
+        : (cents / 100).toFixed(2);
+    }
+
+    function cashLink(cents) {
+      return CASH_APP_BASE + "/" + cashAmount(cents);
+    }
+
+    // Point the pay button at the frozen total and draw the
+    // matching QR. Called at review, with the reviewed total —
+    // the link and the code can never name a different amount
+    // than the note the buyer reviewed.
+    function armPayAction(totalCents) {
+      const link = cashLink(totalCents);
+      payButton.setAttribute("href", link);
+      payButton.textContent =
+        "Pay " + money(totalCents) + " with Cash App";
+      renderPayQr(payQr, link);
+      payQrAmount.textContent =
+        "Scan to pay " + money(totalCents) +
+        " — the amount is filled in for you.";
+    }
+
+    // Back to the bare approved destination and the plain
+    // label. Runs whenever a review is invalidated, so a stale
+    // amount never survives an edit.
+    function resetPayAction() {
+      payButton.setAttribute("href", CASH_APP_BASE);
+      payButton.textContent = "Pay with Cash App";
+    }
+
+    // QR of the payment link, drawn as inline SVG from the
+    // vendored generator (assets/qrcode.js — QR Code Generator
+    // for JavaScript, MIT License, Kazuhiko Arase). The exact
+    // encoded link is exposed on the container as data-pay-url
+    // so it stays inspectable. A failure here never breaks the
+    // pay button: the QR is an enhancement, the link is not.
+    function renderPayQr(container, url) {
+      if (!container) return;
+      container.textContent = "";
+      container.setAttribute("data-pay-url", url);
+      try {
+        let qr = null;
+        for (let type = 2; type <= 12 && !qr; type++) {
+          try {
+            const candidate = qrcode(type, "M");
+            candidate.addData(url);
+            candidate.make();
+            qr = candidate;
+          } catch (e) { /* symbol too small — try a larger one */ }
+        }
+        if (!qr) return;
+        const count = qr.getModuleCount();
+        const quiet = 2;
+        const size = count + quiet * 2;
+        let path = "";
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              path += "M" + (c + quiet) + " " + (r + quiet) +
+                "h1v1h-1z";
+            }
+          }
+        }
+        container.innerHTML =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
+          size + " " + size + '" role="img" aria-label="QR code ' +
+          'for the payment link, amount filled in"><rect width="' +
+          size + '" height="' + size + '" fill="#ffffff"/>' +
+          '<path d="' + path + '" fill="#000000"/></svg>';
+      } catch (e) { /* the pay button still works without it */ }
+    }
+
+    // One-tap copy with the confirmation ON the button: the
+    // label flips to "Copied ✓" so the buyer sees it where
+    // their finger already is, then flips back. The small-print
+    // line keeps the manual fallback wording.
+    function wireCopyButton(button, resultEl, getNote) {
+      if (!button) return;
+      const label = button.textContent.trim();
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(getNote());
+          resultEl.textContent =
+            "Payment note copied. Paste it into Cash App exactly as shown.";
+          button.textContent = "Copied ✓";
+          setTimeout(() => { button.textContent = label; }, 2000);
+        } catch (e) {
+          resultEl.textContent =
+            "Copying did not work — select the note text above and copy it manually. The note must reach Cash App exactly as shown.";
+        }
+      });
     }
 
     function cartTotalCents() {
@@ -124,6 +245,7 @@
     // code).
     function invalidateReview() {
       orderCode = null;
+      resetPayAction();
       if (!reviewPanel.hidden || !payPanel.hidden) {
         reviewPanel.hidden = true;
         payPanel.hidden = true;
@@ -312,6 +434,12 @@
 
         notePreview.textContent = buildNotes(name).join("\n");
 
+        // Payment-friction fix: the pay button and the QR now
+        // carry this review's frozen total — one tap (or one
+        // scan) opens Cash App with the amount already filled
+        // in, so the amount is never retyped by hand.
+        armPayAction(cartTotalCents());
+
         payPanel.hidden = true;
         reviewPanel.hidden = false;
         reviewPanel.querySelector("h2").focus({ preventScroll: false });
@@ -319,19 +447,19 @@
       }
     );
 
-    document.getElementById("copyNoteButton").addEventListener(
-      "click",
-      async () => {
-        const note = notePreview.textContent;
-        try {
-          await navigator.clipboard.writeText(note);
-          copyResult.textContent =
-            "Payment note copied. Paste it into Cash App exactly as shown.";
-        } catch (e) {
-          copyResult.textContent =
-            "Copying did not work — select the note text above and copy it manually. The note must reach Cash App exactly as shown.";
-        }
-      }
+    // The note is copied from BOTH panels: the review, and the
+    // pay panel the buyer lands on after opening Cash App —
+    // before this fix the pay panel showed the note with no way
+    // to copy it but selecting it by hand.
+    wireCopyButton(
+      document.getElementById("copyNoteButton"),
+      copyResult,
+      () => notePreview.textContent
+    );
+    wireCopyButton(
+      document.getElementById("copyNoteButtonPay"),
+      copyResultPay,
+      () => notePreview.textContent
     );
 
     document.getElementById("backButton").addEventListener(
@@ -341,7 +469,7 @@
       }
     );
 
-    document.getElementById("payButton").addEventListener(
+    payButton.addEventListener(
       "click",
       () => {
         const name = nameInput.value.trim();
@@ -353,6 +481,14 @@
         // D9: the frozen order code is printed again in the pay
         // panel (FIX-PACK (d)).
         payOrderCodeValue.textContent = orderCode;
+
+        // The same amount-carrying link, as a QR, for a buyer
+        // who opened Cash App on a different device than the
+        // one they are paying from.
+        renderPayQr(
+          payQrDone,
+          payButton.getAttribute("href")
+        );
 
         payPanel.hidden = false;
         payPanel.querySelector("h2").focus({ preventScroll: false });

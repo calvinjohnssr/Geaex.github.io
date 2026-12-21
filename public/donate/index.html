@@ -205,6 +205,24 @@
 
         </div>
 
+        <div class="custom-amount">
+          <label class="section-title" for="customAmount">
+            Custom amount
+          </label>
+          <input
+            id="customAmount"
+            type="text"
+            inputmode="decimal"
+            placeholder="Enter your own amount"
+            autocomplete="off"
+          >
+          <p class="small-print">
+            Type any amount instead &mdash; whichever you chose
+            last, a button above or this field, is the amount
+            that counts.
+          </p>
+        </div>
+
       </div>
 
 
@@ -252,6 +270,15 @@
 
         <p id="reviewSummary"></p>
 
+        <ol class="pay-steps">
+          <li>Copy the donation note below.</li>
+          <li>
+            Tap <strong>Pay with Cash App</strong> — your amount is
+            already filled in.
+          </li>
+          <li>Paste the note in Cash App and send.</li>
+        </ol>
+
         <div class="note-box">
           <div class="note-label">
             Payment note &mdash; paste this into Cash App
@@ -270,6 +297,14 @@
           copy it manually &mdash; the note must reach Cash App
           exactly as shown, or the owner cannot match your donation.
         </p>
+
+        <div class="pay-qr">
+          <div class="pay-qr-label">
+            On a computer? Scan this with your phone instead:
+          </div>
+          <div class="qr-code" id="payQr"></div>
+          <p class="small-print" id="payQrAmount"></p>
+        </div>
 
         <p>
           <strong>Opening Cash App is not a payment.</strong> Your
@@ -294,7 +329,7 @@
           <a class="btn btn-primary" id="payButton"
              href="https://cash.app/$iiGeaex" target="_blank"
              rel="noopener">
-            Open Cash App &mdash; donate to $iiGeaex
+            Pay with Cash App
           </a>
           <button class="btn btn-secondary" type="button" id="backButton">
             Back
@@ -340,6 +375,22 @@
         </div>
 
         <div class="flow-actions">
+          <button class="btn btn-secondary" type="button" id="copyNoteButtonPay">
+            Copy payment note
+          </button>
+        </div>
+
+        <p class="small-print" id="copyResultPay" aria-live="polite"></p>
+
+        <div class="pay-qr">
+          <div class="pay-qr-label">
+            Still need to pay? Scan to reopen Cash App with the
+            amount filled in:
+          </div>
+          <div class="qr-code" id="payQrDone"></div>
+        </div>
+
+        <div class="flow-actions">
           <button class="btn btn-secondary" type="button" id="resetButton">
             Start over
           </button>
@@ -354,12 +405,11 @@
 
         <strong>How it works:</strong>
 
-        Enter your exact Minecraft username, choose your donation
-        amount, and review the donation note. Then open Cash App,
-        send the amount to $iiGeaex with the note pasted in, and
-        send. The owner fulfills donations manually &mdash; no
-        timeframe is promised, and support is through Discord
-        tickets.
+        Enter your exact Minecraft username, pick or type an
+        amount, copy the note, and tap Pay &mdash; Cash App opens
+        with the amount filled in; paste the note and send. The
+        owner fulfills donations manually &mdash; no timeframe is
+        promised, and support is through Discord tickets.
 
       </div>
 
@@ -375,6 +425,7 @@
   </footer>
 
 
+  <script src="../assets/qrcode.js"></script>
   <script src="../assets/donate.js"></script>
 
 </body>

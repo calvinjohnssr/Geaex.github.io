@@ -1093,3 +1093,46 @@ body.page-404 { display: flex; align-items: center; justify-content: center; }
 body.page-404 main { margin: 0 auto; text-align: center; }
 body.page-404 h1 { font-size: 2.5rem; letter-spacing: 0; color: var(--color-accent); }
 body.page-404 .logo-img { display: block; margin: 0 auto 16px; width: 72px; height: 72px; }
+
+/* ---------- Payment friction fixes (Dec 20, 2026) ----------
+   Calvin's order: "fix the problems so anyone can pay easily."
+   The pay button carries the frozen total in its link; the QR
+   encodes the same link so a desktop buyer can pay by phone;
+   the steps list keeps the sequence to three plain lines. */
+
+.pay-steps {
+  margin: 0 0 var(--space-4);
+  padding-left: 1.4em;
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+}
+
+.pay-qr {
+  margin-top: var(--space-4);
+  text-align: center;
+}
+
+.pay-qr-label {
+  color: var(--color-text-soft);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-3);
+}
+
+.qr-code {
+  display: inline-block;
+  background: #ffffff;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  line-height: 0;
+}
+
+.qr-code svg {
+  width: 168px;
+  height: 168px;
+  display: block;
+}
+
+.custom-amount {
+  margin-top: var(--space-4);
+}

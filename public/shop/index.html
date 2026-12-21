@@ -259,6 +259,15 @@
 
         <p id="reviewSummary"></p>
 
+        <ol class="pay-steps">
+          <li>Copy the payment note below.</li>
+          <li>
+            Tap <strong>Pay with Cash App</strong> — your total is
+            already filled in.
+          </li>
+          <li>Paste the note in Cash App and send.</li>
+        </ol>
+
         <div class="note-box">
           <div class="note-label">
             Payment note &mdash; paste this into Cash App
@@ -277,6 +286,14 @@
           copy it manually &mdash; the note must reach Cash App
           exactly as shown, or the owner cannot match your payment.
         </p>
+
+        <div class="pay-qr">
+          <div class="pay-qr-label">
+            On a computer? Scan this with your phone instead:
+          </div>
+          <div class="qr-code" id="payQr"></div>
+          <p class="small-print" id="payQrAmount"></p>
+        </div>
 
         <p>
           <strong>Opening Cash App is not a payment.</strong> Your
@@ -308,7 +325,7 @@
           <a class="btn btn-primary" id="payButton"
              href="https://cash.app/$iiGeaex" target="_blank"
              rel="noopener">
-            Open Cash App &mdash; pay $iiGeaex
+            Pay with Cash App
           </a>
           <button class="btn btn-secondary" type="button" id="backButton">
             Back to cart
@@ -358,6 +375,22 @@
         </div>
 
         <div class="flow-actions">
+          <button class="btn btn-secondary" type="button" id="copyNoteButtonPay">
+            Copy payment note
+          </button>
+        </div>
+
+        <p class="small-print" id="copyResultPay" aria-live="polite"></p>
+
+        <div class="pay-qr">
+          <div class="pay-qr-label">
+            Still need to pay? Scan to reopen Cash App with the
+            amount filled in:
+          </div>
+          <div class="qr-code" id="payQrDone"></div>
+        </div>
+
+        <div class="flow-actions">
           <button class="btn btn-secondary" type="button" id="resetButton">
             Start over
           </button>
@@ -377,6 +410,7 @@
   </footer>
 
 
+  <script src="../assets/qrcode.js"></script>
   <script src="../assets/shop.js"></script>
 
 </body>
