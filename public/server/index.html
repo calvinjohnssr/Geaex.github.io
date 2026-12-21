@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>GEAEXSMP | Server Network</title>
+
+  <meta
+    name="description"
+    content="How the GEAEXSMP Minecraft network runs: its nodes (Survival, SkyGen, Hub), how to join each one, the tuning programme, and the server-configuration repository."
+  >
+
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/design.css">
+  <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+</head>
+
+<body>
+
+  <div class="preview-banner">
+    DEVELOPMENT PREVIEW &mdash; PAYMENTS LIVE (MANUAL FULFILLMENT)
+  </div>
+
+  <header>
+
+    <div class="logo">
+      <img class="logo-img" src="../assets/img/logo.jpg" alt="GEAEXSMP logo" width="44" height="44">
+      GEAEX<span>SMP</span>
+    </div>
+
+    <div class="server-status">
+      <span class="status-dot"></span>
+      SERVER STATUS NOT VERIFIED
+    </div>
+
+  </header>
+
+
+  <main>
+
+    <section class="hero">
+
+      <div class="badge">
+        GEAEXSMP &bull; THE SERVER
+      </div>
+
+      <h1>
+        THE GEAEXSMP <span>NETWORK.</span>
+      </h1>
+
+      <p class="hero-description">
+        One Minecraft network for Java and Bedrock &mdash; everyone
+        plays together. This page covers the nodes that make it up,
+        how to join each one, how the server is run behind the
+        scenes, and the tuning work in progress.
+      </p>
+
+    </section>
+
+
+    <section class="donation-card">
+
+      <div class="section">
+
+        <div class="section-title">
+          The network
+        </div>
+
+        <div class="join-row">
+
+          <code class="address-code">play.geaexsmp.net</code>
+
+        </div>
+
+        <p>
+          In your server list the network shows its message of the
+          day: <code>GEAEXSMP NETWORK [1.26.x]</code>
+        </p>
+
+        <p>
+          Java and Bedrock players share the same world &mdash;
+          cross-play is built in (Geyser and Floodgate), so a Java
+          player and a Bedrock player can stand in the same place.
+          The network takes up to <strong>20 players</strong>
+          online at once.
+        </p>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-title">
+          Nodes
+        </div>
+
+        <ul class="mode-list">
+          <li>
+            <strong>Survival</strong>
+            <span>&mdash; the main world; a Java server running
+            Paper</span>
+          </li>
+          <li>
+            <strong>SkyGen</strong>
+            <span>&mdash; the generator world, running on Bedrock
+            Dedicated Server</span>
+          </li>
+          <li>
+            <strong>Hub</strong>
+            <span>&mdash; the lobby you land in; its portals take
+            you on to Survival and SkyGen</span>
+          </li>
+          <li>
+            <strong>Prisons</strong>
+            <span>&mdash; announced; not live yet</span>
+          </li>
+          <li>
+            <strong>Creative</strong>
+            <span>&mdash; coming soon</span>
+          </li>
+        </ul>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-title">
+          How to join
+        </div>
+
+        <p>
+          <strong>Java Edition (PC):</strong> open Minecraft
+          &rarr; Multiplayer &rarr; Add Server, and enter:
+        </p>
+
+        <ul class="mode-list">
+          <li>
+            <strong>Server Address</strong>
+            <span>&mdash;</span> <code>play.geaexsmp.net</code>
+          </li>
+          <li>
+            <strong>Port</strong>
+            <span>&mdash;</span> <code>25566</code>
+          </li>
+        </ul>
+
+        <p>
+          <strong>Bedrock (Windows, phone, tablet):</strong> open
+          Minecraft &rarr; Play &rarr; Servers &rarr; Add Server,
+          and enter:
+        </p>
+
+        <ul class="mode-list">
+          <li>
+            <strong>Server Address</strong>
+            <span>&mdash;</span> <code>play.geaexsmp.net</code>
+          </li>
+          <li>
+            <strong>Port</strong>
+            <span>&mdash;</span> <code>25567</code>
+            <span>(the game pre-fills a different port &mdash;
+            change it to this one)</span>
+          </li>
+        </ul>
+
+        <p>
+          <strong>Console (Xbox, PlayStation, Switch):</strong>
+          consoles can&rsquo;t add custom servers directly, so
+          console players join through a friend bot. Add one of
+          the GEAEXSMP friend bots on Xbox &mdash;
+          <strong>GNCJoin</strong>, <strong>GNetworkConnect</strong>,
+          or <strong>JoinGSN</strong> &mdash; wait for the request
+          to be accepted, then choose <strong>Join Game</strong>
+          on the bot from your Friends tab. You&rsquo;ll arrive
+          in the Hub. The <a href="../">home page</a> carries the
+          full step-by-step.
+        </p>
+
+        <p>
+          <strong>SkyGen direct (Bedrock):</strong> SkyGen also
+          takes direct Bedrock connections:
+        </p>
+
+        <ul class="mode-list">
+          <li>
+            <strong>Server Address</strong>
+            <span>&mdash;</span> <code>play.geaexsmp.net</code>
+          </li>
+          <li>
+            <strong>Port</strong>
+            <span>&mdash;</span> <code>19134</code>
+          </li>
+        </ul>
+
+        <p class="small-print">
+          The SkyGen port above is published by the server owner
+          on the live GEAEXSMP homepage. No other address is
+          needed to play, and GEAEXSMP staff will never ask you
+          to join through a different one.
+        </p>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-title">
+          How it runs
+        </div>
+
+        <p>
+          GEAEXSMP is not rented from a hosting company. The
+          network runs on the owner&rsquo;s own PC: the Survival
+          node is a Java server (Paper), the Bedrock nodes run
+          Bedrock Dedicated Server, and all of them are managed
+          day to day with Crafty Controller. The PC sits behind
+          Cloudflare, which is why the public address above is
+          the only address players ever need.
+        </p>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-title">
+          The tuning programme
+        </div>
+
+        <p>
+          Phase 1 &mdash; the research &mdash; is complete. Each
+          item below is a <strong>proposal</strong>, not a change
+          that has been made: every change is measured before
+          and after, applied one at a time, and goes in only
+          with the owner&rsquo;s approval for that item.
+        </p>
+
+        <ul class="mode-list">
+          <li>
+            <strong>SkyGen view-distance 32 &rarr; 12</strong>
+            <span>&mdash; proposed</span>
+          </li>
+          <li>
+            <strong>Aikar flags for the main node</strong>
+            <span>&mdash; proposed Java startup flags for the
+            Survival server</span>
+          </li>
+          <li>
+            <strong>Simulation and view distances</strong>
+            <span>&mdash; proposed tuning for the main node</span>
+          </li>
+          <li>
+            <strong>Chunky pre-generation</strong>
+            <span>&mdash; proposed; generating the world ahead
+            of time, carefully sequenced</span>
+          </li>
+        </ul>
+
+        <p class="small-print">
+          Nothing in this list is presented as done. When an
+          item is approved, applied, and measured, this page
+          will say so.
+        </p>
+
+      </div>
+
+
+      <div class="section">
+
+        <div class="section-title">
+          Server repository
+        </div>
+
+        <p>
+          The server&rsquo;s configuration is kept in a GitHub
+          repository called <strong>geaexsmp-server</strong>,
+          maintained by the owner. Keeping configuration in a
+          repository means every change is versioned, snapshots
+          can be tagged, and changes can be reviewed before they
+          reach the live server &mdash; the same discipline the
+          tuning programme above follows.
+        </p>
+
+        <div class="repo-slot">
+
+          <div class="note-label">
+            Repository link
+          </div>
+
+          <p>
+            Repository: private &mdash; link pending
+            owner&rsquo;s decision
+          </p>
+
+        </div>
+
+        <p class="small-print">
+          The repository is private, so there is deliberately no
+          link here yet. If the owner makes it public, or
+          publishes a public mirror, the link will appear in the
+          slot above.
+        </p>
+
+      </div>
+
+
+      <div>
+
+        <div class="section-title">
+          Explore this site
+        </div>
+
+        <div class="card-grid">
+
+          <a class="link-card" href="../">
+            <strong>Home</strong>
+            <span>Join the server and find the official links.</span>
+          </a>
+
+          <a class="link-card" href="../donate/">
+            <strong>Donate</strong>
+            <span>Support the server with a donation.</span>
+          </a>
+
+          <a class="link-card" href="../shop/">
+            <strong>Shop</strong>
+            <span>Ranks and crate keys.</span>
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <footer>
+    &copy; 2026 GEAEXSMP, run by Austin Johns &bull; Not affiliated
+    with Mojang Studios or Microsoft &bull; Purchase help: Discord
+    tickets or support@geaexsmp.net
+  </footer>
+
+</body>
+</html>

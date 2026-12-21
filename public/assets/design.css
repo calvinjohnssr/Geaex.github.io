@@ -1136,3 +1136,23 @@ body.page-404 .logo-img { display: block; margin: 0 auto 16px; width: 72px; heig
 .custom-amount {
   margin-top: var(--space-4);
 }
+
+/* ---------- Server page: repository link slot ----------
+   The server-configuration repository is private; until the
+   owner decides on a public link (or a public mirror), the slot
+   renders as a marked placeholder — deliberately not an anchor,
+   so it can never become a dead link. Dashed border marks it as
+   a slot awaiting content, on the note-box pattern. */
+
+.repo-slot {
+  margin-top: 25px;
+  padding: 17px;
+  border: 1px dashed var(--color-border-neutral);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+}
+
+.repo-slot p {
+  color: var(--color-text-soft);
+  line-height: 1.6;
+}
