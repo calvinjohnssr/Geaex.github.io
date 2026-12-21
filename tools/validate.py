@@ -1,5 +1,29 @@
 #!/usr/bin/env python3
-"""GEAEXSMP deterministic static validator — v4.8 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening + FIX-PACK deployment + decisions batches 2-3).
+"""GEAEXSMP deterministic static validator — v4.9 (Round 4 + CG-R4 + CG-R41 + CG-R43 hardening + FIX-PACK deployment + decisions batches 2-3 + RTE-01 server-route amendment).
+
+v4.9 amends one check, RTE-01 (route inventory), and
+nothing else. The /server/ page joined the unified tree on
+Dec 20, 2026 (commit 104540ec on calvinjohnssr/Geaex.github.io)
+but RTE-01's hard-coded mandatory-route list — home, donate,
+shop, app, status.json — was not updated with it, so a
+future deletion of public/server/index.html would NOT have
+failed validation: reproduced against the 104540ec tree
+before this amendment, v4.8 reported 33 PASS with and
+without the server route present. The unified-tree list
+now also requires public/server/index.html. The
+link-through list is unchanged, and no other check's
+logic, scope or wording changes: on the current tree every
+other check's result is identical to v4.8 (33 PASS). All
+seven prior fixture runners' compliant unified baselines
+were modernized to carry the server route (the same
+recorded baseline-moves-with-policy treatment as the v4
+banner wording, the v4.3 CSP meta and the v4.8 join-steps
+section); every prior mutation and expected outcome is
+unchanged.
+Regression fixtures: fixtures/run_fixtures_r49.py
+(CG-VT94..CG-VT95). v4.9 builds directly on v4.8
+(validate.py SHA-256 77ada83e6180dd976aa0ee712857b21aa5e3c
+0149f092d1083b9c9aeefceca2e).
 
 v4.8 deploys Austin's decisions batch 3 (Dec 20, 2026;
 AUSTIN-DECISIONS-3.md, relayed via Calvin — Austin confirmed
@@ -433,10 +457,11 @@ Checks:
          register" and "transaction ID or order reference" in
          VISIBLE text (FIX-PACK (b) primary wording). On a
          non-unified tree the check is NA, not PASS
-  RTE-01 route inventory (v4.1, CG-R4-02): the unified tree must
-         contain the home, donate, shop and app routes plus
-         status.json; the link-through tree must contain its home
-         route. Missing required routes FAIL
+  RTE-01 route inventory (v4.1, CG-R4-02; v4.9 amendment):
+         the unified tree must contain the home, donate, shop,
+         app and server routes plus status.json; the
+         link-through tree must contain its home route.
+         Missing required routes FAIL
   NET-01 no unapproved network transmission (v4.1, CG-R4-02;
          v4.3 call-site analysis, CG-R41-02; v4.5 complete
          literal grammar + allowlist, CG-R43-02): every fetch /
@@ -1705,13 +1730,14 @@ def main(root):
     else:
         add("NA", "LNK-02", "not the unified site tree: check not applicable")
 
-    # ---------- RTE-01 (v4.1, CG-R4-02 route inventory) ----------
+    # ---------- RTE-01 (v4.1, CG-R4-02 route inventory; v4.9: server route) ----------
     if unified:
         required_routes = [
             os.path.join(pub, "index.html"),
             os.path.join(pub, "donate", "index.html"),
             os.path.join(pub, "shop", "index.html"),
             os.path.join(pub, "app", "index.html"),
+            os.path.join(pub, "server", "index.html"),
             os.path.join(pub, "status.json"),
         ]
         tree_kind = "unified"
