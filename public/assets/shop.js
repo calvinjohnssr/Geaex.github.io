@@ -29,14 +29,18 @@
      * Payment-friction fixes (Calvin's order, Dec 20, 2026 —
      * "fix the problems so anyone can pay easily"): at review,
      * the pay button's link gains the frozen total as its amount
-     * segment, so Cash App opens with the exact amount already
-     * filled in (the payer can still change it there; a link
-     * cannot carry the note, so the copy step stays). The same
-     * link is rendered as a QR code for desktop buyers paying by
-     * phone. The static href in the page remains the bare
-     * approved destination — the amount is appended by this
-     * script, at review, from the frozen cart total only, and
-     * any edit that invalidates the review resets it.
+     * segment. Whether Cash App prefills that amount is the
+     * provider's behavior and is NOT guaranteed or represented
+     * (F-P03, MSG-2026-0014): the page copy tells the buyer to
+     * confirm the amount and the $iiGeaex destination in Cash
+     * App before sending, and the pay panel states the full
+     * manual-entry fallback. A link cannot carry the note, so
+     * the copy step stays. The same link is rendered as a QR
+     * code for desktop buyers paying by phone. The static href
+     * in the page remains the bare approved destination — the
+     * amount is appended by this script, at review, from the
+     * frozen cart total only, and any edit that invalidates the
+     * review resets it (and clears every rendered QR).
      */
 
     const CATALOGUE = {
@@ -129,15 +133,34 @@
       renderPayQr(payQr, link);
       payQrAmount.textContent =
         "Scan to pay " + money(totalCents) +
-        " — the amount is filled in for you.";
+        " — check the amount and the $iiGeaex destination " +
+        "in Cash App before you send.";
+    }
+
+    // Empty every rendered QR (both panels) and the QR
+    // caption, and drop the inspectable payload attribute. A
+    // QR encodes an amount, so a stale one surviving an edit
+    // would offer a superseded total for scanning (F-P01
+    // stale-state requirement, MSG-2026-0014).
+    function clearPayQrs() {
+      for (const el of [payQr, payQrDone]) {
+        if (!el) continue;
+        el.textContent = "";
+        el.removeAttribute("data-pay-url");
+      }
+      if (payQrAmount) {
+        payQrAmount.textContent = "";
+      }
     }
 
     // Back to the bare approved destination and the plain
-    // label. Runs whenever a review is invalidated, so a stale
-    // amount never survives an edit.
+    // label, with every rendered QR cleared. Runs whenever a
+    // review is invalidated, so a stale amount never survives
+    // an edit.
     function resetPayAction() {
       payButton.setAttribute("href", CASH_APP_BASE);
       payButton.textContent = "Pay with Cash App";
+      clearPayQrs();
     }
 
     // QR of the payment link, drawn as inline SVG from the
@@ -162,7 +185,11 @@
         }
         if (!qr) return;
         const count = qr.getModuleCount();
-        const quiet = 2;
+        // Four-module quiet zone on every side, guaranteed in
+        // the SVG itself (F-P02, MSG-2026-0014): the quiet
+        // zone is part of the QR symbol — page CSS padding is
+        // not a substitute for it.
+        const quiet = 4;
         const size = count + quiet * 2;
         let path = "";
         for (let r = 0; r < count; r++) {
@@ -176,7 +203,7 @@
         container.innerHTML =
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' +
           size + " " + size + '" role="img" aria-label="QR code ' +
-          'for the payment link, amount filled in"><rect width="' +
+          'for the payment link"><rect width="' +
           size + '" height="' + size + '" fill="#ffffff"/>' +
           '<path d="' + path + '" fill="#000000"/></svg>';
       } catch (e) { /* the pay button still works without it */ }
@@ -435,9 +462,10 @@
         notePreview.textContent = buildNotes(name).join("\n");
 
         // Payment-friction fix: the pay button and the QR now
-        // carry this review's frozen total — one tap (or one
-        // scan) opens Cash App with the amount already filled
-        // in, so the amount is never retyped by hand.
+        // carry this review's frozen total in the link. The
+        // review copy states only what is guaranteed: the
+        // buyer confirms the amount and the $iiGeaex
+        // destination inside Cash App before sending (F-P03).
         armPayAction(cartTotalCents());
 
         payPanel.hidden = true;
