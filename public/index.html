@@ -20,7 +20,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/design.css">
-  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+
+  <link rel="stylesheet" href="hub.css">
 </head>
 
 <body>
@@ -34,7 +35,7 @@
   <header>
 
     <div class="logo">
-      <img class="logo-img" src="assets/img/logo.jpg" alt="GEAEXSMP logo" width="44" height="44">
+
       GEAEX<span>SMP</span>
     </div>
 
@@ -48,31 +49,32 @@
 
   <main id="main" tabindex="-1">
 
-    <section class="hero">
+<section class="gx" aria-labelledby="gx-heading">
+  <nav aria-label="Player hub"><a href="#gx-inventory">Inventory</a><a href="#gx-market">Marketplace</a><a href="#gx-addons">Bedrock add-ons</a><a href="#gx-join">How to join</a></nav>
+  <div class="gx-mast"><img src="geaexsmp.png" width="1536" height="1024" alt="GEAEXSMP players crossing a sky market beneath the Ender Dragon and floating islands"><div class="gx-intro"><div><p class="gx-tag">PLAYER HUB &nbsp; / &nbsp; INTERACTIVE PREVIEW</p>
+  <h1 id="gx-heading">GEAEX<span>SMP</span></h1>
+  <p>Arrange your hotbar. Try a trade.</p></div><button type="button" id="gx-reset">Reset demo</button></div></div>
+  <p class="gx-note">Sample items and credits only. No login, payment or game connection. Refresh to start over.</p>
+  <div class="gx-panel" id="gx-inventory">
+   <div class="gx-row"><h2>Inventory</h2><span id="gx-count"></span></div>
+   <p id="gx-help" role="status">Select an item and its destination, or drag it to another slot.</p>
+   <div class="gx-slots" id="gx-pack"></div>
+   <h3>Hotbar</h3><div class="gx-slots" id="gx-bar"></div>
+  </div>
+  <div class="gx-panel" id="gx-market">
+   <div class="gx-row"><h2>Marketplace</h2><b id="gx-wallet"></b></div>
+   <div class="gx-tabs" id="gx-tabs"></div>
+   <div id="gx-feed"></div><p id="gx-msg" role="status"></p>
+  </div>
+  <div class="gx-panel" id="gx-addons"><h2>Bedrock add-ons</h2>
+   <details><summary>Wireless Hoppers</summary><p>Connect two hoppers with a linker, filter items and upgrade the transfer range and speed.</p></details>
+   <details><summary>GX Redstone+</summary><p>Build circuits with gates, timers, wireless switches and automated doors. Requires Bedrock 1.26.60 or newer.</p></details>
+   <p>Both add-ons use a behavior pack and a resource pack. The demo inventory above is independent of Bedrock worlds.</p>
+  </div>
+  <noscript>Turn on JavaScript to try the sample inventory and trading controls.</noscript>
+</section>
 
-      <img class="hero-art" src="assets/img/server-art.jpg" alt="GEAEXSMP key artwork — players facing the Ender Dragon" width="256" height="256">
-
-      <p class="small-print center">
-        Server artwork &mdash; GEAEXSMP key art from the official
-        Discord. (Not an in-game screenshot.)
-      </p>
-
-      <div class="badge">
-        GEAEXSMP &bull; MINECRAFT SERVER
-      </div>
-
-      <h1>
-        GEAEX<span>SMP</span>
-      </h1>
-
-      <p class="hero-description">
-        One server for Java and Bedrock &mdash; everyone plays together.
-      </p>
-
-    </section>
-
-
-    <section class="donation-card">
+    <section class="donation-card" id="gx-join">
 
       <div class="section">
 
@@ -283,5 +285,6 @@
 
   <script src="assets/home.js"></script>
 
+  <script src="hub.js"></script>
 </body>
 </html>
