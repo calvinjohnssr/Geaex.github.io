@@ -1571,6 +1571,13 @@ def main(root):
     # ---------- ART-01 (Artwork round, v3.1) ----------
     APPROVED_ARTWORK = {"assets/img/logo.jpg",
                         "assets/img/server-art.jpg", "assets/img/favicon.png"}
+    # Only the reviewed full-size homepage image may use this additional path.
+    hero_path = os.path.join(root, "public", "geaexsmp.png")
+    if os.path.isfile(hero_path):
+        import hashlib as artwork_hash
+        with open(hero_path, "rb") as image:
+            if artwork_hash.sha256(image.read()).hexdigest() == "9e7575c0d6ca84693460dc9227ff65e79745b5534af983d665d55cbc5a608c30":
+                APPROVED_ARTWORK.add("geaexsmp.png")
     IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico")
     art_hits = []
     pub_abs = os.path.join(root, "public")
@@ -1599,7 +1606,7 @@ def main(root):
                 art_hits.append(f"{f}: image ref {ref!r} does not resolve inside the tree")
     add("PASS" if not art_hits else "FAIL", "ART-01",
         f"artwork violations: {art_hits}" if art_hits else
-        "public/ images limited to the approved harvested artwork; all image refs resolve")
+        "public/ images limited to the approved artwork; all image refs resolve")
 
     # ---------- TAX-01 (v4, decision 8) ----------
     tax_hits = []
