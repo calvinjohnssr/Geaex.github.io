@@ -50,11 +50,20 @@
   <main id="main" tabindex="-1">
 
 <section class="gx" aria-labelledby="gx-heading">
-  <nav aria-label="Player hub"><a href="#gx-inventory">Inventory</a><a href="#gx-market">Marketplace</a><a href="#gx-addons">Bedrock add-ons</a><a href="#gx-join">How to join</a></nav>
-  <div class="gx-mast"><img src="geaexsmp.png" width="1536" height="1024" alt="GEAEXSMP players crossing a sky market beneath the Ender Dragon and floating islands"><div class="gx-intro"><div><p class="gx-tag">PLAYER HUB &nbsp; / &nbsp; INTERACTIVE PREVIEW</p>
+  <nav aria-label="Player hub"><a href="#playtest">Public playtest</a><a href="#gx-inventory">Inventory</a><a href="#gx-market">Marketplace</a><a href="#gx-addons">Bedrock add-ons</a><a href="#gx-join">Main network</a></nav>
+  <div class="gx-mast" id="playtest"><img src="geaexsmp.png" width="1536" height="1024" alt="GEAEXSMP players crossing a sky market beneath the Ender Dragon and floating islands"><div class="gx-intro"><div><p class="gx-tag">PUBLIC PLAYTEST &nbsp; / &nbsp; JAVA 26.3</p>
   <h1 id="gx-heading">GEAEX<span>SMP</span></h1>
-  <p>Arrange your hotbar. Try a trade.</p></div><button type="button" id="gx-reset">Reset demo</button></div></div>
-  <p class="gx-note">Sample items and credits only. No login, payment or game connection. Refresh to start over.</p>
+  <p>Explore spawn, move items and trade with a second player. The test world uses game credits only.</p>
+  <div class="gx-panel">
+   <strong>1. Join with Direct Connection</strong>
+   <div class="gx-row"><code id="trial-address">lotion-careful.tun.ply.gg</code><button id="trial-copy" type="button" hidden>Copy address</button></div>
+   <p id="trial-result" role="status">Java 26.3 · Two player slots</p>
+   <strong>2. Open your player hub</strong>
+   <p>Press <kbd>T</kbd>, run <b>/testhub</b> and press <kbd>T</kbd> again. Click <b>Open player hub</b> and sign in within two minutes.</p>
+   <details><summary>Need a fresh link?</summary><p>Run /testhub again after a restart. The game always supplies the current link. Keep your code private.</p></details>
+  </div></div></div></div>
+  <div class="gx-row"><h2>Practice inventory</h2><button type="button" id="gx-reset">Reset demo</button></div>
+  <p class="gx-note">Only sample items and credits appear in this demo. For your actual game inventory, map and trades, open the player hub from inside the test world.</p>
   <div class="gx-panel" id="gx-inventory">
    <div class="gx-row"><h2>Inventory</h2><span id="gx-count"></span></div>
    <p id="gx-help" role="status">Select an item and its destination, or drag it to another slot.</p>
@@ -79,7 +88,7 @@
       <div class="section">
 
         <h2 class="section-title">
-          Join the server
+          Join the main network
         </h2>
 
         <div class="join-row">
@@ -286,5 +295,6 @@
   <script src="assets/home.js"></script>
 
   <script src="hub.js"></script>
+  <script src="playtest.js"></script>
 </body>
 </html>
