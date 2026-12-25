@@ -53,14 +53,24 @@
   <nav aria-label="Player hub"><a href="#playtest">Public playtest</a><a href="#gx-inventory">Inventory</a><a href="#gx-market">Marketplace</a><a href="#gx-addons">Bedrock add-ons</a><a href="#gx-join">Main network</a></nav>
   <div class="gx-mast" id="playtest"><img src="geaexsmp.png" width="1536" height="1024" alt="GEAEXSMP players crossing a sky market beneath the Ender Dragon and floating islands"><div class="gx-intro"><div><p class="gx-tag">PUBLIC PLAYTEST &nbsp; / &nbsp; JAVA 26.3</p>
   <h1 id="gx-heading">GEAEX<span>SMP</span></h1>
-  <p>Explore spawn, move items and trade with a second player. The test world uses game credits only.</p>
+  <p>Explore spawn and trade with a friend. This two-player Java test uses game credits only.</p>
   <div class="gx-panel">
-   <strong>1. Join with Direct Connection</strong>
-   <div class="gx-row"><code id="trial-address">lotion-careful.tun.ply.gg</code><button id="trial-copy" type="button" hidden>Copy address</button></div>
-   <p id="trial-result" role="status">Java 26.3 · Two player slots</p>
+   <strong>1. Join the test world</strong>
+   <p>In Java 26.3, choose <b>Multiplayer → Direct Connection</b>. Paste the address below and select <b>Join Server</b>.</p>
+   <div class="gx-row"><code id="trial-address" tabindex="0" aria-label="Java test server address">lotion-careful.tun.ply.gg</code><button id="trial-copy" type="button" hidden>Copy address</button></div>
+   <p id="trial-result" role="status"></p>
    <strong>2. Open your player hub</strong>
-   <p>Press <kbd>T</kbd>, run <b>/testhub</b> and press <kbd>T</kbd> again. Click <b>Open player hub</b> and sign in within two minutes.</p>
-   <details><summary>Need a fresh link?</summary><p>Run /testhub again after a restart. The game always supplies the current link. Keep your code private.</p></details>
+   <p>Press <kbd>T</kbd>, type <b>/testhub</b> and press <kbd>Enter</kbd>. Reopen chat with <kbd>T</kbd> and select <b>Open player hub</b>. Sign in within two minutes. Keep your link and code private.</p>
+   <details id="trial-help">
+    <summary>Timed out, server full or link expired?</summary>
+    <p><b>Timed out?</b> Check that you’re using Java 26.3. Wait a minute, then retry the same address. After a trade, check your receipts and inventory before buying again.</p>
+    <p><b>Server full?</b> Both slots are in use. Try again when a player leaves.</p>
+    <p><b>Link expired?</b> Run <b>/testhub</b> again in the test world. A restart can change the website address.</p>
+   </details>
+   <details><summary>What should we test together?</summary>
+    <p>Have one player list a spare item. The other player buys it once. Compare both receipts, reconnect and check that the buyer received exactly one item.</p>
+    <p>In the player hub, choose <b>Share your test results</b>. Include what you expected and what happened. Leave out codes, private links and personal details.</p>
+   </details>
   </div></div></div></div>
   <div class="gx-row"><h2>Practice inventory</h2><button type="button" id="gx-reset">Reset demo</button></div>
   <p class="gx-note">Only sample items and credits appear in this demo. For your actual game inventory, map and trades, open the player hub from inside the test world.</p>
