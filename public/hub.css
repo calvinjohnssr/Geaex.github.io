@@ -14,4 +14,12 @@
 .gx-mast .gx-intro{display:block}.gx-mast h1{font-size:clamp(32px,5.3vw,68px)}
 .gx-mast #gx-reset{background:#58339c;border:1px solid #9d73e6;color:white}
 @media(max-width:720px){.gx-mast{grid-template-columns:1fr;text-align:center}.gx-mast img{max-width:420px;margin:auto}.gx-mast h1{font-size:clamp(36px,10vw,60px)}}
-
+/* Keep the playtest steps readable independently of the demo. */
+.gx #playtest .gx-panel{text-align:left;overflow-wrap:anywhere}
+.gx #trial-address{user-select:all;color:#effbf7;font-size:1em}
+.gx #trial-result{color:var(--mint);margin:6px 0 14px}
+.gx #trial-result:empty{height:0}
+.gx #playtest summary{cursor:pointer;line-height:1.45}
+.gx #playtest :focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.gx #playtest .gx-panel p{line-height:1.55}
+@media(max-width:720px){.gx #playtest img{max-width:300px}}
