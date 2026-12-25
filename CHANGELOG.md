@@ -14,6 +14,51 @@ home hub, `/donate/`, `/shop/`, `/server/`, and the `/app/` discontinuation
 notice. Austin's original repository is canonical and is never edited from
 here. Nothing in this fork is production until Austin authorizes it.
 
+## 2026-12-25
+
+- **Pull request #4 opened (not merged)** — "Help Java playtesters
+  recover from timeouts and verify a trade" (head `7a2eda96`, branch
+  `playtest-join-recovery-031`). What it does: gives Java playtesters
+  a clear path through Direct Connection and the private hub after a
+  reported reconnect timeout, adds recovery instructions and an
+  accessible manual copy fallback (a blocked clipboard previously
+  left players selecting the address by hand), and explains the
+  single-purchase check and private reporting without embedding a
+  rotating URL. Why: the playtest entry is the page testers actually
+  land on, and its failure paths were undocumented. The PR body
+  reports testing on Edge at 320/390/768/1366 px, keyboard testing
+  of the staged help, and simulated clipboard success and denial —
+  publisher-reported in the PR, not independently verified here;
+  its stated limits include the pending two-person checkout and
+  independent review. Only the public playtest entry changes.
+- **Pull request #3 merged** — "Guide public Java testers to the
+  live player hub via /testhub" (merge commit `663f3266`, the
+  repository head at the time of this catch-up). What changed: a
+  public `/testhub` entry now routes Java testers to the player
+  hub built in PR #2, so the hub is reachable from the site
+  instead of only by a privately circulated link. Why: the Dec 24
+  playtest work (ledgered in the collaboration repo as
+  MSG-2026-0083/0084/0089) needed a stable public entry point for
+  the test programme.
+
+## 2026-12-24
+
+- **Pull request #2 merged** — "Publish the GEAEXSMP player hub and
+  redesigned sky market artwork" (merge commit `dbb74d2a`). What
+  changed: the homepage now features the purple-and-emerald sky
+  market illustration on desktop and mobile, and visitors can move
+  sample inventory stacks by clicking or dragging, practise trades
+  with demo credits, and explore Bedrock add-ons. The demo runs
+  entirely in the browser — refreshing resets the sample data —
+  and the existing shop and donation links remain separate. Why:
+  this is the public face of the playtest programme: a working
+  sample of the player-hub/market concept Austin's side is
+  deciding on, with no private game data, client textures, or
+  server packages included (five changed files, compared against
+  the tested release per the PR body). The PR body reports all 33
+  publication checks passed locally, including a SHA-256 check of
+  the new artwork — publisher-reported in the PR body.
+
 ## 2026-12-23
 
 - **CHANGELOG.md added at the repository root** (outside `public/`, so the
