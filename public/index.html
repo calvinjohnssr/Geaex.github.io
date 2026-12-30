@@ -51,29 +51,25 @@
 
 <section class="gx" aria-labelledby="gx-heading">
   <nav aria-label="Player hub"><a href="#playtest">Public playtest</a><a href="#gx-inventory">Inventory</a><a href="#gx-market">Marketplace</a><a href="#gx-addons">Bedrock add-ons</a><a href="#gx-join">Main network</a></nav>
-  <div class="gx-mast" id="playtest"><img src="geaexsmp.png" width="1536" height="1024" alt="GEAEXSMP players crossing a sky market beneath the Ender Dragon and floating islands"><div class="gx-intro"><div><p class="gx-tag">PUBLIC PLAYTEST &nbsp; / &nbsp; JAVA 26.3</p>
+  <div class="gx-mast" id="playtest"><img src="geaexsmp.png" width="1536" height="1024" alt="GEAEXSMP players crossing a sky market beneath the Ender Dragon and floating islands"><div class="gx-intro"><div><p class="gx-tag">JAVA PLAYTEST &nbsp; / &nbsp; INVITES PAUSED</p>
   <h1 id="gx-heading">GEAEX<span>SMP</span></h1>
-  <p>Explore spawn and trade with a friend. This two-player Java test uses game credits only.</p>
+  <p>The previous test server is offline. You can still practice moving items and trading here, without signing in.</p>
   <div class="gx-panel">
-   <strong>1. Join the test world</strong>
-   <p>In Java 26.3, choose <b>Multiplayer → Direct Connection</b>. Paste the address below and select <b>Join Server</b>.</p>
-   <div class="gx-row"><code id="trial-address" tabindex="0" aria-label="Java test server address">lotion-careful.tun.ply.gg</code><button id="trial-copy" type="button" hidden>Copy address</button></div>
-   <p id="trial-result" role="status"></p>
-   <strong>2. Open your player hub</strong>
-   <p>Press <kbd>T</kbd>, type <b>/testhub</b> and press <kbd>Enter</kbd>. Reopen chat with <kbd>T</kbd> and select <b>Open player hub</b>. Sign in within two minutes. Keep your link and code private.</p>
+   <strong>Try the browser demo</strong>
+   <p>Move a stack to your hotbar or buy an item with sample credits. Open <b>Deliveries</b> to claim it. Reset the demo to start over.</p>
+   <div class="gx-row"><a href="#gx-inventory">Open inventory</a><a href="#gx-market">Practice trading</a></div>
    <details id="trial-help">
-    <summary>Timed out, server full or link expired?</summary>
-    <p><b>Timed out?</b> Check that you’re using Java 26.3. Wait a minute, then retry the same address. After a trade, check your receipts and inventory before buying again.</p>
-    <p><b>Server full?</b> Both slots are in use. Try again when a player leaves.</p>
-    <p><b>Link expired?</b> Run <b>/testhub</b> again in the test world. A restart can change the website address.</p>
+    <summary>Where do I find the next server address?</summary>
+    <p>Return to this playtest section for an opening announcement before joining. Old addresses and sign-in links can expire. Avoid retrying a saved address or sharing your private code.</p>
+    <p>When a new test opens, use its announced Java version. In <b>Multiplayer → Direct Connection</b>, enter the current address from the invitation and select <b>Join Server</b>.</p>
    </details>
-   <details><summary>What should we test together?</summary>
-    <p>Have one player list a spare item. The other player buys it once. Compare both receipts, reconnect and check that the buyer received exactly one item.</p>
-    <p>In the player hub, choose <b>Share your test results</b>. Include what you expected and what happened. Leave out codes, private links and personal details.</p>
+   <details><summary>How do we check a trade together?</summary>
+    <p>During an invited test, have one player list a spare item. The other player buys it once. Compare both receipts, reconnect and check that the buyer received exactly one item.</p>
+    <p>If the connection drops, check receipts and inventory before trying again. Leave private links, codes and personal details out of reports.</p>
    </details>
   </div></div></div></div>
   <div class="gx-row"><h2>Practice inventory</h2><button type="button" id="gx-reset">Reset demo</button></div>
-  <p class="gx-note">Only sample items and credits appear in this demo. For your actual game inventory, map and trades, open the player hub from inside the test world.</p>
+  <p class="gx-note">Only sample items and credits appear in this demo. Nothing here changes your in-game inventory or balance.</p>
   <div class="gx-panel" id="gx-inventory">
    <div class="gx-row"><h2>Inventory</h2><span id="gx-count"></span></div>
    <p id="gx-help" role="status">Select an item and its destination, or drag it to another slot.</p>
@@ -305,6 +301,5 @@
   <script src="assets/home.js"></script>
 
   <script src="hub.js"></script>
-  <script src="playtest.js"></script>
 </body>
 </html>
