@@ -70,10 +70,16 @@
   </div></div></div></div>
   <section class="cc" id="spawn-map" aria-labelledby="cc-title">
     <div class="cc-heading">
-      <div><p class="cc-kicker">FIELD GUIDE &nbsp; / &nbsp; 01</p><h2 id="cc-title">Crown Citadel</h2></div>
-      <span>11 destinations · 6 rail stops</span>
+      <div><p class="cc-kicker">FIELD GUIDE &nbsp; / &nbsp; 02</p><h2 id="cc-title">Crown Citadel</h2></div>
+      <span>11 destinations · 6 rail stops · 5 walks</span>
     </div>
-    <p class="cc-lead">Tap a number or choose a destination for directions. North is up.</p>
+    <div class="cc-tools">
+      <div class="cc-modes" role="group" aria-label="Map view" hidden>
+        <button type="button" aria-pressed="true">City map</button>
+        <button type="button" aria-pressed="false">Walking routes</button>
+      </div>
+      <p class="cc-lead">Pick a marker or use the list. North is up.</p>
+    </div>
     <div class="cc-grid">
       <div class="cc-map">
         <canvas id="cc-atlas" width="1218" height="1152" role="img" aria-label="Overhead map of Crown Citadel. North station is above spawn, the gallery is east, and game signs are south. Use the destination list for directions."></canvas>
@@ -84,6 +90,8 @@
           <div class="cc-row"><strong id="cc-pick">Crown Citadel</strong><span id="cc-axes">X 0 · Z 6</span></div>
           <p id="cc-summary">Start at the purple beacon. Go north for the train or south for games.</p>
           <code id="cc-command">/hub</code>
+          <span id="cc-distance" hidden></span>
+          <ol id="cc-steps" aria-label="Walking directions from spawn" hidden></ol>
         </div>
         <div class="cc-key" id="cc-key" role="group" aria-label="Map destinations"></div>
         <noscript>Use /hub for spawn, /games for game signs and /hub rail for the north station. Enable JavaScript for the interactive map.</noscript>
@@ -91,15 +99,15 @@
     </div>
     <div class="cc-notice"><strong>Stuck in a game?</strong> Type <code>/ggames leave</code> first, then <code>/hub</code>. Crownfall waits for a second player. Use <code>/ggames hint</code> for help or <code>/ggames top</code> for times.</div>
     <div id="test-notes">
-      <p class="cc-kicker">PRIVATE PLAYTEST &nbsp; / &nbsp; 30 DEC 2026</p>
+      <p class="cc-kicker">PRIVATE PLAYTEST &nbsp; / &nbsp; 31 DEC 2026</p>
       <h2>What’s new at spawn</h2>
       <div class="cc-news">
-        <div><h3>One shared world</h3><p>Java and Bedrock testers meet under the crown. Visit the twin dragons, see all 65 heads and follow the green paths. SkyGen and Market Hall are exhibits.</p></div>
+        <div><h3>Explore the city</h3><p>Follow the green paths from the twin dragons to the 65 heads in the gallery. Try a walk to Ember Foundry or the End Planetarium. Market Hall and the SkyGen gate are exhibits.</p></div>
         <div><h3>Four games and a dungeon</h3><p>Time a train run, hunt five heads, jump across Sky Sprint or tag friends in Crownfall. Work together in Eclipse Observatory to restore power.</p></div>
-        <div><h3>What we’re testing</h3><p>Bedrock joining is confirmed. We’re checking phone controls, easier ways to leave rounds and a smoother railway ride. Report the edition, game and steps that caused a problem.</p></div>
+        <div><h3>What we’re testing</h3><p>Bedrock players joined earlier tests. We still need a phone check on this city build. Tell us if you can join, see the custom heads and ride the railway smoothly.</p></div>
       </div>
       <details><summary>Build notes for testers</summary>
-        <p>The private test uses Paper 26.3 build 277 with 20 plugins. GeaexHub adds district travel. GeaexGames connects GeaexTrains, GeaexHeads and GeaexWirelessRedstone. The map was built with WorldEdit and runs without it installed.</p>
+        <p>The private test uses Paper 26.3 build 277 with 20 plugins. GeaexHub adds district travel. GeaexGames connects GeaexTrains, GeaexHeads and GeaexWirelessRedstone. The city uses WorldEdit schematics and runs without WorldEdit installed. The map shows the planned structures, so recent player builds may differ.</p>
         <p>The earlier world and its inventories are backed up separately. Use disposable items for tests. Stop and report any lost or duplicated item.</p>
       </details>
     </div>
