@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="assets/design.css">
 
   <link rel="stylesheet" href="hub.css">
+  <link rel="stylesheet" href="citadel.css">
 </head>
 
 <body>
@@ -50,24 +51,59 @@
   <main id="main" tabindex="-1">
 
 <section class="gx" aria-labelledby="gx-heading">
-  <nav aria-label="Player hub"><a href="#playtest">Public playtest</a><a href="#gx-inventory">Inventory</a><a href="#gx-market">Marketplace</a><a href="#gx-addons">Bedrock add-ons</a><a href="#gx-join">Main network</a></nav>
-  <div class="gx-mast" id="playtest"><img src="geaexsmp.png" width="1536" height="1024" alt="GEAEXSMP players crossing a sky market beneath the Ender Dragon and floating islands"><div class="gx-intro"><div><p class="gx-tag">JAVA PLAYTEST &nbsp; / &nbsp; INVITES PAUSED</p>
+  <nav aria-label="Player hub"><a href="#spawn-map">Spawn map</a><a href="#test-notes">Test notes</a><a href="#gx-inventory">Inventory</a><a href="#gx-market">Marketplace</a><a href="#gx-addons">Bedrock add-ons</a><a href="#gx-join">Main network</a></nav>
+  <div class="gx-mast" id="playtest"><img src="geaexsmp.png" width="1536" height="1024" alt="GEAEXSMP players crossing a sky market beneath the Ender Dragon and floating islands"><div class="gx-intro"><div><p class="gx-tag">JAVA + BEDROCK &nbsp; / &nbsp; PRIVATE TEST</p>
   <h1 id="gx-heading">GEAEX<span>SMP</span></h1>
-  <p>The previous test server is offline. You can still practice moving items and trading here, without signing in.</p>
+  <p>Explore Crown Citadel, our new spawn for private crossplay testing. Follow the railway, chase clues or take on the first dungeon.</p>
   <div class="gx-panel">
-   <strong>Try the browser demo</strong>
-   <p>Move a stack to your hotbar or buy an item with sample credits. Open <b>Deliveries</b> to claim it. Reset the demo to start over.</p>
-   <div class="gx-row"><a href="#gx-inventory">Open inventory</a><a href="#gx-market">Practice trading</a></div>
+   <strong>Explore without signing in</strong>
+   <p>Choose a destination on the map or practice trading with sample items. The previous public playtest has ended.</p>
+   <div class="gx-row"><a href="#spawn-map">Explore the map ↓</a><a href="#gx-market">Practice trading</a></div>
    <details id="trial-help">
-    <summary>Where do I find the next server address?</summary>
-    <p>Return to this playtest section for an opening announcement before joining. Old addresses and sign-in links can expire. Avoid retrying a saved address or sharing your private code.</p>
-    <p>When a new test opens, use its announced Java version. In <b>Multiplayer → Direct Connection</b>, enter the current address from the invitation and select <b>Join Server</b>.</p>
+    <summary>Can I join the test?</summary>
+    <p>Testing is invitation only. Use the invitation for your edition. Public registration is closed. Keep your details private.</p>
    </details>
    <details><summary>How do we check a trade together?</summary>
     <p>During an invited test, have one player list a spare item. The other player buys it once. Compare both receipts, reconnect and check that the buyer received exactly one item.</p>
     <p>If the connection drops, check receipts and inventory before trying again. Leave private links, codes and personal details out of reports.</p>
    </details>
   </div></div></div></div>
+  <section class="cc" id="spawn-map" aria-labelledby="cc-title">
+    <div class="cc-heading">
+      <div><p class="cc-kicker">FIELD GUIDE &nbsp; / &nbsp; 01</p><h2 id="cc-title">Crown Citadel</h2></div>
+      <span>11 destinations · 6 rail stops</span>
+    </div>
+    <p class="cc-lead">Tap a number or choose a destination for directions. North is up.</p>
+    <div class="cc-grid">
+      <div class="cc-map">
+        <canvas id="cc-atlas" width="1218" height="1152" role="img" aria-label="Overhead map of Crown Citadel. North station is above spawn, the gallery is east, and game signs are south. Use the destination list for directions."></canvas>
+        <div class="cc-legend"><span>Paths</span><span>Rail</span><span>Stations</span></div>
+      </div>
+      <div class="cc-details">
+        <div class="cc-current" aria-live="polite" aria-atomic="true">
+          <div class="cc-row"><strong id="cc-pick">Crown Citadel</strong><span id="cc-axes">X 0 · Z 6</span></div>
+          <p id="cc-summary">Start at the purple beacon. Go north for the train or south for games.</p>
+          <code id="cc-command">/hub</code>
+        </div>
+        <div class="cc-key" id="cc-key" role="group" aria-label="Map destinations"></div>
+        <noscript>Use /hub for spawn, /games for game signs and /hub rail for the north station. Enable JavaScript for the interactive map.</noscript>
+      </div>
+    </div>
+    <div class="cc-notice"><strong>Stuck in a game?</strong> Type <code>/ggames leave</code> first, then <code>/hub</code>. Crownfall waits for a second player. Use <code>/ggames hint</code> for help or <code>/ggames top</code> for times.</div>
+    <div id="test-notes">
+      <p class="cc-kicker">PRIVATE PLAYTEST &nbsp; / &nbsp; 30 DEC 2026</p>
+      <h2>What’s new at spawn</h2>
+      <div class="cc-news">
+        <div><h3>One shared world</h3><p>Java and Bedrock testers meet under the crown. Visit the twin dragons, see all 65 heads and follow the green paths. SkyGen and Market Hall are exhibits.</p></div>
+        <div><h3>Four games and a dungeon</h3><p>Time a train run, hunt five heads, jump across Sky Sprint or tag friends in Crownfall. Work together in Eclipse Observatory to restore power.</p></div>
+        <div><h3>What we’re testing</h3><p>Bedrock joining is confirmed. We’re checking phone controls, easier ways to leave rounds and a smoother railway ride. Report the edition, game and steps that caused a problem.</p></div>
+      </div>
+      <details><summary>Build notes for testers</summary>
+        <p>The private test uses Paper 26.3 build 277 with 20 plugins. GeaexHub adds district travel. GeaexGames connects GeaexTrains, GeaexHeads and GeaexWirelessRedstone. The map was built with WorldEdit and runs without it installed.</p>
+        <p>The earlier world and its inventories are backed up separately. Use disposable items for tests. Stop and report any lost or duplicated item.</p>
+      </details>
+    </div>
+  </section>
   <div class="gx-row"><h2>Practice inventory</h2><button type="button" id="gx-reset">Reset demo</button></div>
   <p class="gx-note">Only sample items and credits appear in this demo. Nothing here changes your in-game inventory or balance.</p>
   <div class="gx-panel" id="gx-inventory">
@@ -301,5 +337,6 @@
   <script src="assets/home.js"></script>
 
   <script src="hub.js"></script>
+  <script src="citadel.js"></script>
 </body>
 </html>
