@@ -5,10 +5,12 @@
  const sample=(name,mark,count)=>({name,mark,count});
  const tabs=['Auction House','Shops','Sell','My Shop','Sales & Purchases','Deliveries','Kits'];
  let slots,selected,drag,credit,listings,history,parcels,claimed,active;
+ let lastTradeTap=null;
  const label=i=>i<9?'Hotbar '+(i+1):'Storage '+(i-8);
  const itemName=s=>s.name+' × '+s.count;
  const message=t=>by('msg').textContent=t;
  function reset(){
+  lastTradeTap=null;
   slots=Array(36).fill(null);
   slots[0]=sample('Sapphire','◆',6);slots[2]=sample('Bread','🥖',12);slots[5]=sample('Compass','🧭',1);
   slots[9]=sample('Timber','🌲',32);slots[11]=sample('Honey','🍯',4);slots[16]=sample('Apple','🍎',8);
@@ -62,14 +64,35 @@
   drawPack();if(active==='Sell')market();by(i<9?'bar':'pack').querySelector('[data-index="'+i+'"]').focus({preventScroll:true})
  }
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){drag?.over?.classList.remove('gx-target');drag=null;if(selected!==null)pick(selected)}});
+ // Preserve the focused category across feed updates.
+ const categories=tabs.map(t=>{
+  const b=button(t,()=>{lastTradeTap=null;active=t;message('');market()});
+  by('tabs').append(b);
+  return b
+ });
+ // A new listing can slide under the pointer after the first tap.
+ // Keep keyboard and assistive activation available immediately.
+ function tradeAction(action,run){
+  return e=>{
+   if(e.detail>0){
+    const now=e.timeStamp,x=e.clientX,y=e.clientY;
+    const repeat=lastTradeTap && lastTradeTap.action===action && now-lastTradeTap.at<500 &&
+     Math.hypot(x-lastTradeTap.x,y-lastTradeTap.y)<24;
+    lastTradeTap={action,at:now,x,y};
+    if(repeat)return
+   }else lastTradeTap=null;
+   run()
+  }
+ }
  function market(){
   by('wallet').textContent=credit+' demo credits';
-  const out=by('feed');out.replaceChildren();by('tabs').replaceChildren();
-  tabs.forEach(t=>{const b=button(t,()=>{active=t;message('');market()});b.setAttribute('aria-pressed',String(t===active));by('tabs').append(b)});
+  const out=by('feed'),returnToCategory=out.contains(document.activeElement);
+  out.replaceChildren();
+  categories.forEach((b,i)=>b.setAttribute('aria-pressed',String(tabs[i]===active)));
   function line(title,action,fn){
    const row=document.createElement('div');row.className='gx-line';
    const text=document.createElement('span');text.textContent=title;row.append(text);
-   if(action)row.append(button(action,fn));out.append(row)
+   if(action)row.append(button(action,tradeAction(action,fn)));out.append(row)
   }
   if(active===tabs[0]||active==='My Shop'||active==='Shops'){
    for(const l of listings){
@@ -102,6 +125,8 @@
     listings.splice(listings.indexOf(l),1);credit+=95;history.unshift('Sold '+itemName(l.stack)+' · 100 gross · 5 fee · 95 net');render();message('95 credits added after the 5% fee.')
    })
   }
+  // A completed action disappears. Avoid directing a repeated key to the next trade.
+  if(returnToCategory)categories[tabs.indexOf(active)].focus()
  }
  function render(){selected=drag=null;by('help').textContent='Select an item and its destination, or drag it to another slot.';drawPack();market()}
  by('reset').onclick=reset;reset()
